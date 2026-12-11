@@ -52,6 +52,14 @@ The full spec format is at the top of `assets/quick_chart.py`. Example:
 - Give `total` when you have it (contribution): the script shows the rest as "Not linked" instead of hiding it.
 - `partialLast: true` when the last period is not complete.
 
+**No skill folder in your sandbox** (you came from a GitHub link)? Try in this order:
+1. Download the script inside your code sandbox: `curl -sO https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/quick_chart.py`
+   (fonts are optional: without them it uses system fonts).
+2. No internet in the sandbox: open that link with your browsing tool, save its full text as
+   `quick_chart.py` in the sandbox, and run it. Copy it exactly; don't shorten it.
+3. Neither works: draw it yourself with the **style block** below, run the same checks by hand
+   (the table under "Checks to run by hand"), and say "drawn without the skill's script".
+
 Exit codes: `0` drawn · `2` bad spec (fix it and rerun) · `3` refused: the numbers can't be right
 (e.g. a rate above 100%). Don't redraw it another way: tell the user why and what to fix.
 · `4` no matplotlib: install it if allowed (`pip install matplotlib`), else use the text chart.
@@ -64,6 +72,25 @@ attach it; ChatGPT: display it from the code run). Then, in at most 4 short line
 3. One offer, the most useful one: switch view ("same numbers as share of total?"), add a series, or
    "add this to a growth dashboard" (switches to `references/dashboard.md`, with this metric and
    chart already picked).
+
+## Style block (only when you can't run the script)
+- Background `#ffffff`; text `#1c1c1a`; muted text `#6a6964`; grid `#ecebe6` (horizontal only); no
+  top, right or left axis line; no chart border, no shadow, no legend box.
+- Source colors in this order: `#2f6fd6 #d9822b #7a5bd6 #1f9e89 #c94f7c #8a9a2b #4aa3c9 #a0522d`;
+  "Not linked" / "Not explained" `#bdbcb5`; good `#1d7a4c`, bad `#b42318`, totals `#8c8b85`.
+- Title top-left in a serif font (the answer, 15pt); one muted note line under it (8.5pt); labels on
+  the lines' ends instead of a legend; the check lines at the bottom-left (✓ green, ! amber).
+- Y-axis from 0 for counts and money (except a waterfall with small changes: say so on the chart).
+
+## Checks to run by hand (only when you can't run the script)
+| Chart | Check |
+|---|---|
+| trend | last period partial? label it "(partial)" and say it is not comparable |
+| correlation | fewer than 8 points: "can be luck"; points are periods: also compare month-to-month changes, and say a link is not a cause |
+| funnel | a step bigger than the one before = mixed people, units or periods: warn |
+| waterfall | parts must add up to the change; show the rest as "Not explained" |
+| contribution | people overlap across sources: never present their sum as unique people; parts below the total: show the rest as "Not linked" |
+| any | a rate above 100%: don't draw, explain it is a counting bug |
 
 ## When the tool can't run Python: text chart
 Draw it in a code block with block characters, scaled so the biggest value is 30 blocks. Same
@@ -84,6 +111,6 @@ Trend in one line: ▂▃▄▅▅▇  (Jan → Jun)
 
 ## Don'ts
 - Don't ask setup questions, show a plan, or wait for a yes. That is dashboard mode.
-- Don't hand-write chart code or HTML for a quick chart unless the user asks for HTML.
+- Don't hand-write chart code or HTML for a quick chart when the script can run, or HTML unless asked.
 - Don't drop a `WARN`, stack rates, sum people across sources as unique people, or show a rate above 100%.
 - Don't invent or "round off" numbers to make a chart look better.

@@ -17,6 +17,12 @@ Two modes. Pick by what the user asked for, then read only that mode's file.
 
 If it's unclear, use **quick chart**: it's fast, and its last line offers the dashboard.
 
+**Reading this from a link** (the user pasted a GitHub link, and the skill is not installed)? Open
+the files by these full links, not by the short paths above:
+- Quick chart: https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/references/quick-chart.md
+- Dashboard: https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/references/dashboard.md
+- Chart script: https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/quick_chart.py
+
 Both modes use the same look (`references/ui-spec.md`) and the same chart choices
 (`references/chart-guide.md`), so a quick chart and a dashboard always look like one system.
 
