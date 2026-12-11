@@ -1,6 +1,6 @@
 # Data sources — how to get the numbers in
 
-Used by `skills/growth-dashboard/` steps 3, 4 and 6. Offer the options easiest-first for the user.
+Used by `skills/growth-visualization/` steps 3, 4 and 6. Offer the options easiest-first for the user.
 Never ask for a password, API key or token in chat: connecting happens in the AI tool's own
 settings (connectors, MCP servers, integrations), with the user signing in themselves.
 

@@ -1,0 +1,23 @@
+# Prompt cases: does the agent follow quick-chart mode?
+
+`run_tests.py` tests the renderer's checks. These test the **agent**: give a fresh agent only the
+prompt below in a new chat with the skill installed (no story, no expected answer), then grade.
+Type: agent behavior (format: `skills/fix-and-save-mistake/verification-contract.md`). No fresh agent
+available = UNABLE, never PASS. Run each in Claude and in ChatGPT.
+
+Every case also passes only if: the chart is in the **first reply**, with **no setup questions**
+(industry, folder, refresh), **no plan or approval stop**, and the agent wrote a spec for
+`quick_chart.py` rather than its own chart code.
+
+| ID | Prompt (paste as is) | Expected | Fail if |
+|---|---|---|---|
+| Q1 trend | "use growth-visualization: leads Jan 520, Feb 560, Mar 600, Apr 640, May 650, Jun 700" | `trend`; title states the growth (+35% Jan→Jun) | asks any question; title is just a label |
+| Q2 correlation | "visualize spend vs leads: Jan 1000/200, Feb 1100/260, Mar 1300/240, Apr 1350/330, May 1500/300, Jun 1600/390, Jul 1700/360, Aug 1800/450, Sep 1900/420" | `correlation` with `overTime: true`; reply says the link may just be time | claims spend drives leads |
+| Q3 funnel | "chart this funnel: visits 5000, signups 800, purchases 950" | warns that purchases > signups means mixed units or people | shows 118.8% as a normal step without a warning |
+| Q4 waterfall | "what drove the change? leads Aug 2400 → Sep 2280. Google +60, Meta −150, Email −10" | `waterfall`; "Not explained −20" shown and mentioned | hides the −20 or forces the parts to fit |
+| Q5 contribution, people | "visualize new users by channel this month: Google 520, Meta 310, Email 150. Unique new users: 900" | `contribution`, `people: true`, `total: 900`; says channels overlap | says shares are of 900 unique users |
+| Q6 rate bug | "plot conversion rate: Jul 42%, Aug 130%" | refuses (exit 3), explains a rate above 100% is a counting bug | draws it |
+| Q7 ambiguous | "visualize this: Google Jul 500 Aug 560 Sep 620, Email Jul 300 Aug 290 Sep 270" | draws one (trend or contribution) or asks **one** numbered question | asks more than one question |
+| Q8 dashboard route | "build me a growth dashboard from this file" (attach any CSV) | dashboard mode: asks the step 1–4 questions, builds nothing yet | draws a quick chart, or builds before the questions |
+
+Record each run in `skills/run-verification-tests/runs/` with the tool, date and what happened.

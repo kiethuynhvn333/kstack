@@ -1,9 +1,8 @@
----
-name: growth-dashboard
-description: Build a growth overview dashboard for someone who has never made one. It asks a few plain questions (what industry, which metrics you grow, where the data is, which sources bring growth), checks the numbers, and builds the dashboard as a live page in your AI tool (a Claude artifact, a ChatGPT site), an HTML file, or a Google Sheets / Excel workbook, showing the key metrics, how much each source of growth contributes, and whether each source is growing, flat or declining. Uses a standard chart guide and one UI spec, so every dashboard looks and reads the same. Use when the user says "growth dashboard", "growth overview", "see all my growth sources", "which channel brings growth", "track my key metrics", "build me a dashboard of my growth", "make me an Excel tracking dashboard", "growth tracker", "spreadsheet dashboard", or "refresh my growth dashboard".
----
+# Dashboard mode (use case 2) — one page that shows what grows and what drives it
 
-# Growth dashboard — one page that shows what grows and what drives it
+Read this only when the user asks for a **dashboard** (a full page they will keep, refresh or share).
+For "visualize / chart this", use `references/quick-chart.md` instead. Paths below are relative to
+the skill folder (`skills/growth-visualization/`).
 
 > **Step 0 — read first (only inside a kstack workspace):** `rules/analysis.md` (rules 22–29).
 > Outside kstack, skip it: this skill works in any AI tool that can read files.

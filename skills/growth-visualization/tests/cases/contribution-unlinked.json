@@ -1,0 +1,4 @@
+{"why": "Parts below the total: the rest shows as 'Not linked'.",
+ "expect": {"exit": 0, "warns": ["Not linked"]},
+ "spec": {"chart": "contribution", "title": "Paid brings 61% of orders", "total": 1000,
+  "parts": [{"name":"Google","value":400},{"name":"Meta","value":210},{"name":"Email","value":150}]}}

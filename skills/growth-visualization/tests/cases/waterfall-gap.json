@@ -1,0 +1,5 @@
+{"why": "Parts that do not explain the whole change: the rest shows as 'Not explained', never hidden.",
+ "expect": {"exit": 0, "warns": ["Not explained"]},
+ "spec": {"chart": "waterfall", "title": "Leads fell 120 from Aug to Sep, mostly Meta",
+  "start": {"name":"Aug","value":2400}, "end": {"name":"Sep","value":2280},
+  "parts": [{"name":"Google","value":60},{"name":"Meta","value":-150},{"name":"Email","value":-10}]}}

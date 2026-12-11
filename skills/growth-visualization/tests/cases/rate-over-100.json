@@ -1,0 +1,3 @@
+{"why": "A rate above 100% is a bug: refuse to draw.",
+ "expect": {"exit": 3, "warns": []},
+ "spec": {"chart": "trend", "title": "Conversion rate", "unit": "percent", "x": ["Jul","Aug"], "series": [{"name":"CR","values":[0.42,1.3]}]}}

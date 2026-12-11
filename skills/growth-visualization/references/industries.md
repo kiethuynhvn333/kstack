@@ -1,6 +1,6 @@
 # Industries — suggested metrics and sources of growth
 
-Used by `skills/growth-dashboard/` steps 1, 2 and 4. These are **suggestions** to help a new user
+Used by `skills/growth-visualization/` steps 1, 2 and 4. These are **suggestions** to help a new user
 start; they never limit what the user picks. Show the short names first (numbered), then only the
 chosen industry's details.
 

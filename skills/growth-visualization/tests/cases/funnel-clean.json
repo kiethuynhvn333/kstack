@@ -1,0 +1,4 @@
+{"why": "A real funnel: each step smaller, the biggest drop marked.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "funnel", "title": "Most people drop between viewing and contacting", "samePeople": true,
+  "steps": [{"name":"Visited","value":10000},{"name":"Viewed a listing","value":6200},{"name":"Contacted","value":900},{"name":"Bought","value":310}]}}

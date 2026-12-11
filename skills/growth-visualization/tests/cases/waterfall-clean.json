@@ -1,0 +1,5 @@
+{"why": "Parts that add up to the change draw with no warning.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "waterfall", "title": "Revenue up $42K, Google drove most of it", "unit": "money",
+  "start": {"name":"Aug","value":310000}, "end": {"name":"Sep","value":352000},
+  "parts": [{"name":"Google","value":35000},{"name":"Meta","value":-8000},{"name":"Email","value":15000}]}}

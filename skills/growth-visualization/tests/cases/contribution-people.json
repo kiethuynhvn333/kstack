@@ -1,0 +1,4 @@
+{"why": "People counted per source overlap: the sum is not unique people.",
+ "expect": {"exit": 0, "warns": ["overlap"]},
+ "spec": {"chart": "contribution", "title": "Google brings the most new users", "people": true, "total": 900,
+  "parts": [{"name":"Google","value":520},{"name":"Meta","value":310},{"name":"Email","value":150}]}}

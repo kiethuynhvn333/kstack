@@ -1,0 +1,4 @@
+{"why": "Stacked bars over time, parts equal the totals.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "contribution", "title": "Email's share is shrinking", "x": ["Jul","Aug","Sep"], "total": [1000,1080,1150],
+  "series": [{"name":"Google","values":[500,560,620]},{"name":"Email","values":[300,290,270]},{"name":"Not linked","values":[200,230,260]}]}}

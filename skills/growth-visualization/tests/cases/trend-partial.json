@@ -1,0 +1,4 @@
+{"why": "A partial last period must be flagged, or a half month reads as a drop.",
+ "expect": {"exit": 0, "warns": ["partial period"]},
+ "spec": {"chart": "trend", "title": "Daily active users kept rising until Oct", "partialLast": true,
+  "x": ["Jul","Aug","Sep","Oct"], "series": [{"name": "Users", "values": [41000,42500,44100,23000]}], "style": "bars"}}

@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.6.0 — growth-visualization: quick charts first (2026-12-11)
+- **Renamed `skills/growth-dashboard/` to `skills/growth-visualization/`.** Two modes: quick chart
+  (default) and dashboard. `SKILL.md` is now a short router; the dashboard steps moved unchanged to
+  `references/dashboard.md`. Dashboard file names ("growth-dashboard" folder, `growth-dashboard-spec.md`,
+  "refresh my growth dashboard") stay the same.
+- **Quick chart.** Say "visualize this" on numbers already in the chat: one reply, no setup questions,
+  no approval stops. The agent writes a small JSON spec and `assets/quick_chart.py` draws a PNG in the
+  dashboard's look (same colors, bundled IBM Plex Sans and Source Serif 4 fonts, SIL OFL). Five
+  types: trend, correlation, funnel, waterfall, contribution. A text chart is the fallback when the
+  tool can't run Python. Guide: `references/quick-chart.md`.
+- **Checks come with the chart.** The script prints and draws them: partial last period, people
+  counted twice across sources, parts that don't add up ("Not linked" / "Not explained" shown, never
+  hidden), funnel steps that grow, correlations that are only time (r on period-to-period changes), too
+  few points, and a waterfall axis that doesn't start at 0. A rate above 100% is refused.
+- **Saved tests.** `tests/run_tests.py` reruns 12 renderer cases (12/12 pass). `tests/prompts.md` lists
+  8 agent-behavior cases for Claude and ChatGPT, not run yet.
+- Scatter and waterfall now have real code instead of hand-drawn instructions (`references/chart-guide.md` marks them ◆).
+
 ## v0.5.2 — clearer setup, your choice of folder, dashboards that say when they are stale (2026-10-31)
 - **Setup questions in plain words.** `rules/setup.md` rules 2–6 now give the exact short questions,
   one idea each with an example ("Which company do you work for?", "Which channels do you handle?"),

@@ -1,0 +1,7 @@
+{"why": "Two series that both grow with time look linked. The check must say the link may be time.",
+ "expect": {"exit": 0, "warns": ["move with time"]},
+ "spec": {"chart": "correlation", "title": "More spend, more leads?", "overTime": true,
+  "xName": "Spend", "xUnit": "money", "yName": "Leads",
+  "points": [{"label":"Jan","x":1000,"y":200},{"label":"Feb","x":1100,"y":260},{"label":"Mar","x":1300,"y":240},
+             {"label":"Apr","x":1350,"y":330},{"label":"May","x":1500,"y":300},{"label":"Jun","x":1600,"y":390},
+             {"label":"Jul","x":1700,"y":360},{"label":"Aug","x":1800,"y":450},{"label":"Sep","x":1900,"y":420}]}}

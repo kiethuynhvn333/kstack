@@ -10,10 +10,10 @@ kstack gives your AI agent saved project context and ready-made steps for your w
 
 Your memory stays in files you own. Use it with an AI agent that can read and write local files, such as Claude Code, Codex, Cursor or Gemini CLI.
 
-> **New in v0.5:** say "build me a growth dashboard" and your agent walks you through one view of the
-> metrics you grow and which sources of growth drive them, as a web page or a Google Sheets / Excel file
-> (`skills/growth-dashboard/`). See [CHANGELOG.md](CHANGELOG.md). Set up kstack before v0.4? See
-> "Upgrading from v0.3" below.
+> **New in v0.6:** say "visualize this" on any numbers in your chat and get a clean, checked chart in
+> one reply: trend, correlation, funnel, waterfall or share of total. Say "build me a growth dashboard"
+> for the full page (`skills/growth-visualization/`, renamed from growth-dashboard). See
+> [CHANGELOG.md](CHANGELOG.md). Set up kstack before v0.4? See "Upgrading from v0.3" below.
 
 The template uses Markdown files and shell scripts, versioned with Git. It works with file-reading agents such as Claude Code, Codex, Cursor and Gemini CLI, without a separate server or database.
 
@@ -81,7 +81,7 @@ It is open source: Markdown files and shell scripts, with Git for version histor
 | **Reflect, mistakes, learnings** | Mistakes become traps and regression checks; a short weekly review moves lessons that hold everywhere to the shared hub | `skills/fix-and-save-mistake/`, `skills/weekly-knowledge-review/` |
 | **Verification** | Four tiers (lint → invariants → replay a saved query → independent check), a stamp on every number, and a ledger of verified queries that expires when a query changes | `knowledge/measurement/verification.md`, `skills/verify-number/`, `scripts/sql-lint.sh`, `scripts/recipe-check.sh` |
 | **Skills** | Repeatable workflows that load the rules they need as Step 0 | `skills/` |
-| **Growth dashboard** | Asks a few plain questions (industry, metrics, data, sources of growth) and builds a web page or a Google Sheets / Excel workbook: key metrics, what each source contributes, and whether each source is growing | `skills/growth-dashboard/` |
+| **Growth visualization** | Quick chart: "visualize this" on numbers in the chat gives a checked chart in one reply (trend, correlation, funnel, waterfall, share of total). Dashboard: a few plain questions, then a web page or a Google Sheets / Excel workbook of key metrics, what each source contributes, and whether each source is growing | `skills/growth-visualization/` |
 | **Tools and permissions** | What each tool is trusted for, and what the agent may do alone vs with approval | `workspace.md`, `rules/actions.md` |
 
 ## Quick start — let your AI tool do it
@@ -94,7 +94,7 @@ A plain chat window that cannot touch your files will not work, because kstack's
 > (gemini.google.com, chatgpt.com, claude.ai) cannot write to a folder on your computer. They can
 > only give you files to download, which you then move into the right folder yourself, so kstack's
 > memory is not kept up to date for you. Use a desktop app or a command-line tool (Claude desktop
-> app's Code tab, Codex, Cursor, Gemini CLI) for kstack. The growth-dashboard skill still works in
+> app's Code tab, Codex, Cursor, Gemini CLI) for kstack. The growth-visualization skill still works in
 > a web chat, but you download the dashboard and its spec file and keep them yourself.
 
 ### 1. Create a free GitHub account (recommended)
@@ -309,7 +309,7 @@ profile.example.md     how you like to work        → copied to profile.md at s
 workspace.example.md   business, metrics, tools, permissions → copied to workspace.md
 projects/_template/    README (brief + read order) + worklog + per segment: open items, decisions, experiments, knowledge
 knowledge/             shared hub: INDEX router, measurement/ (metrics, verification), channels/, universal learnings, meta/
-skills/                session-close, weekly review, verify-number, self-check, fix-and-save-mistake, verification tests, growth-dashboard
+skills/                session-close, weekly review, verify-number, self-check, fix-and-save-mistake, verification tests, growth-visualization
 scripts/               next-id.sh (unique IDs) · validate.sh (structure check) · sql-lint.sh · recipe-check.sh · update.sh
 archive/               superseded records — kept, never default-loaded
 ```

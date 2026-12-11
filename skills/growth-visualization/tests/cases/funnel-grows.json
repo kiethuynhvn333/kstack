@@ -1,0 +1,3 @@
+{"why": "A step bigger than the one before means mixed people or units (e.g. monthly total vs daily average).",
+ "expect": {"exit": 0, "warns": ["bigger than the step before"]},
+ "spec": {"chart": "funnel", "title": "Signup to purchase", "steps": [{"name":"Visits","value":5000},{"name":"Signups","value":800},{"name":"Purchases","value":950}]}}

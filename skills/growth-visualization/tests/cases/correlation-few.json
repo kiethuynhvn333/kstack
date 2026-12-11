@@ -1,0 +1,4 @@
+{"why": "Five points is too few to call a correlation.",
+ "expect": {"exit": 0, "warns": ["Only 5 points"]},
+ "spec": {"chart": "correlation", "title": "Campaigns with more spend brought more leads", "xName": "Spend", "xUnit": "money", "yName": "Leads",
+  "points": [{"label":"A","x":500,"y":90},{"label":"B","x":800,"y":150},{"label":"C","x":300,"y":70},{"label":"D","x":1200,"y":180},{"label":"E","x":950,"y":120}]}}

@@ -1,0 +1,7 @@
+{"why": "A clean monthly trend draws with no warning.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "trend", "title": "Leads grew 18% from Jan to Jun", "note": "Monthly leads, all sources. Sample numbers.",
+  "x": ["Jan","Feb","Mar","Apr","May","Jun"],
+  "series": [{"name": "Google", "values": [520,560,600,640,650,700]},
+             {"name": "Meta", "values": [300,320,310,330,360,380]},
+             {"name": "Email", "values": [180,170,175,190,185,200]}]}}
