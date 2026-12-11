@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.6.1 — growth-visualization after the first Codex test (2026-12-12)
+A test in Codex (3 chats, made-up marketing data) found the checks and the look worked, but the first
+chart took 97–161 s, one chat couldn't find the skill by name, and one drew 6 charts instead of a funnel.
+- **Half months drawn per day.** A trend with `partialLast` and `days` is drawn per day, so a 15-day
+  June no longer looks like a drop (in the test: −50% in totals, +3.3% per day). New test case.
+- **Faster first chart.** `SKILL.md` starts with a 4-step fast path, so the agent doesn't read the
+  dashboard files for a quick chart.
+- **Fonts fetch themselves** when the skill is used from a link (Chat B drew with default fonts).
+- **One question, one chart.** Ordered steps get a funnel; a step in another unit (add-to-cart events)
+  is left out or named.
+- **Finding the skill.** `SKILL.md` and the README name the repo as `kiethuynhvn333/kstack`: other
+  repos are also called kstack, which is why one chat failed. Say "use growth-visualization from
+  kiethuynhvn333/kstack".
+
 ## v0.6.0 — growth-visualization: quick charts first (2026-12-11)
 - **Renamed `skills/growth-dashboard/` to `skills/growth-visualization/`.** Two modes: quick chart
   (default) and dashboard. `SKILL.md` is now a short router; the dashboard steps moved unchanged to

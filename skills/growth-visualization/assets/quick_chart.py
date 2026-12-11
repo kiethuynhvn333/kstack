@@ -21,6 +21,8 @@ SPEC (all types)
               sources, so parts are never added up as unique people
 
 trend         "x": ["Jan", ...], "series": [{"name", "values": [...]}], "partialLast": false,
+              "days": [31, 28, ...] days of data per period: with partialLast, the chart is drawn
+              per day so a half month is not shown as a drop ("perDay": true forces it),
               "style": "line" (default) | "bars"
 correlation   "points": [{"label", "x", "y"}], "xName", "yName", "xUnit", "yUnit",
               "overTime": true when the points are periods in time order
@@ -69,6 +71,32 @@ class BadSpec(Exception):
 
 
 # ---------- fonts ----------
+FONT_URL = "https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/fonts/"
+
+
+def _fetch_fonts():
+    """Skill used from a link: get the fonts once, quietly. Without internet, system fonts are used."""
+    names = ("IBMPlexSans-Regular.ttf", "IBMPlexSans-Medium.ttf", "SourceSerif4-Regular.ttf")
+    if all(os.path.exists(os.path.join(FONT_DIR, n)) for n in names):
+        return
+    try:
+        import urllib.request
+        os.makedirs(FONT_DIR, exist_ok=True)
+        for n in names:
+            path = os.path.join(FONT_DIR, n)
+            if not os.path.exists(path):
+                with urllib.request.urlopen(FONT_URL + n, timeout=5) as r:
+                    data = r.read()
+                with open(path + ".part", "wb") as f:
+                    f.write(data)
+                os.replace(path + ".part", path)
+    except Exception:
+        pass
+
+
+_fetch_fonts()
+
+
 def _font(name, fallback_family, weight="normal"):
     path = os.path.join(FONT_DIR, name)
     if os.path.exists(path):
@@ -179,6 +207,17 @@ def style_axes(ax, t, unit, cur, xgrid=False, ygrid=True):
     ax.set_axisbelow(True)
 
 
+def top_on_tick(ax):
+    """Extend the y-axis to the next tick above the data, so the top gridline is drawn."""
+    lo, hi = ax.get_ylim()
+    ticks = [t for t in ax.get_yticks()]
+    above = [t for t in ticks if t >= hi - 1e-9]
+    if len(ticks) >= 2 and not any(abs(t - hi) < 1e-9 for t in ticks):
+        step = ticks[1] - ticks[0]
+        nxt = min(above) if above else ticks[-1] + step
+        ax.set_ylim(lo, nxt)
+
+
 def fix_ticklabel_fonts(ax):
     for lab in ax.get_xticklabels() + ax.get_yticklabels():
         lab.set_fontproperties(SANS)
@@ -250,14 +289,27 @@ def draw_trend(spec, t, checks):
     if len(series) > 8:
         checks.append(("warn", f"{len(series)} lines: only the first 8 get their own color; consider fewer"))
     partial = bool(spec.get("partialLast"))
-    if partial:
-        checks.append(("warn", f"{x[-1]} is a partial period: its total is not comparable to full periods; compare per day"))
+    days = spec.get("days")
+    if days is not None and (len(days) != len(x) or any(not isinstance(d, (int, float)) or d <= 0 for d in days)):
+        raise BadSpec("'days' needs one positive number per period (days of data in each period)")
+    per_day = bool(days) and (partial or spec.get("perDay")) and unit != "percent" and not spec.get("rate")
+    if per_day:  # draw per day, so a short period is compared fairly and the picture tells the truth
+        for s in series:
+            s["values"] = [None if v is None else v / d for v, d in zip(s["values"], days)]
+        if partial:
+            tot = [sum(s["values"][i] or 0 for s in series) for i in range(len(x))]
+            ch = (tot[-1] / tot[-2] - 1) if len(x) > 1 and tot[-2] else None
+            chtxt = f" ({fmt(ch, 'percent', signed=True)} per day vs {x[-2]})" if ch is not None else ""
+            checks.append(("info", f"Shown per day: {x[-1]} has only {days[-1]:g} days of data{chtxt}"))
+    elif partial:
+        checks.append(("warn", f"{x[-1]} is a partial period: its total is not comparable to full periods; "
+                               "add 'days' to draw it per day"))
     if spec.get("people") and len(series) > 1 and any(s["name"].lower() in ("total", "all") for s in series):
         checks.append(("warn", "People overlap across sources: the total line must come from raw data, not a sum of the lines"))
     if any(v is None for s in series for v in s["values"]):
         checks.append(("warn", "Some periods have no value: shown as gaps, not as 0"))
     if not any(c[0] == "warn" for c in checks):
-        checks.append(("ok", f"{len(x)} periods, {len(series)} series, no gaps or partial periods flagged"))
+        checks.append(("ok", f"{len(x)} periods, {len(series)} series, no gaps; partial periods handled"))
 
     fig = new_fig(t, len(checks))
     ax = fig.add_axes([0.08, 0.13 + 0.04 * (len(checks) - 1), 0.74 if len(series) > 1 else 0.86, 0.66 - 0.04 * (len(checks) - 1)])
@@ -268,7 +320,7 @@ def draw_trend(spec, t, checks):
         vals = series[0]["values"]
         cols = [t["series"][0]] * len(x)
         bars = ax.bar(idx, [v or 0 for v in vals], width=0.5, color=cols, zorder=2)
-        if partial:
+        if partial and not per_day:
             bars[-1].set_alpha(0.45)
         for i, v in enumerate(vals):
             ax.text(i, (v or 0), fmt(v, unit, cur), ha="center", va="bottom", fontproperties=SANS,
@@ -281,7 +333,7 @@ def draw_trend(spec, t, checks):
                 col = t["smuted"]
             vals = s["values"]
             ys = [v if v is not None else float("nan") for v in vals]
-            if partial and len(ys) >= 2:
+            if partial and not per_day and len(ys) >= 2:
                 ax.plot(idx[:-1], ys[:-1], color=col, lw=2, solid_capstyle="round", zorder=3)
                 ax.plot(idx[-2:], ys[-2:], color=col, lw=2, ls=(0, (2, 2)), zorder=3)
             else:
@@ -300,9 +352,10 @@ def draw_trend(spec, t, checks):
             ax.annotate(fmt(last, unit, cur), xy=(len(x) - 1, last), xytext=(0, 8),
                         textcoords="offset points", ha="center", fontproperties=SANS, fontsize=8, color=col)
     ax.set_ylim(bottom=0) if style == "bars" else None
+    top_on_tick(ax)
     xl = list(x)
     if partial:
-        xl[-1] = f"{xl[-1]} (partial)"
+        xl[-1] = f"{xl[-1]} ({days[-1]:g} days)" if days else f"{xl[-1]} (partial)"
     ax.set_xticks(idx)
     ax.set_xticklabels(xl)
     fix_ticklabel_fonts(ax)

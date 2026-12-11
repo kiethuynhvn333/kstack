@@ -21,3 +21,9 @@ Every case also passes only if: the chart is in the **first reply**, with **no s
 | Q8 dashboard route | "build me a growth dashboard from this file" (attach any CSV) | dashboard mode: asks the step 1–4 questions, builds nothing yet | draws a quick chart, or builds before the questions |
 
 Record each run in `skills/run-verification-tests/runs/` with the tool, date and what happened.
+
+## Round 1 result (Codex, 12 Dec 2026, made-up data)
+Found by name 2/3 (Chat A found another "kstack"); script used 3/3; first chart 97–161 s; follow-ups
+20–38 s; Chat B drew 6 share charts instead of a funnel; the funnel trap never fired because the
+made-up data was clean. Next round: fixed data with the problem built in (Q1–Q8 above), and say
+"from kiethuynhvn333/kstack".

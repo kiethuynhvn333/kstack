@@ -1,0 +1,7 @@
+{"why": "With days given, a half month is drawn per day, so it is not shown as a fake drop (Chat A, Codex test, Dec 2026).",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "trend", "title": "Leads per day kept rising into June", "partialLast": true,
+  "x": ["Jan","Feb","Mar","Apr","May","Jun"], "days": [31,28,31,30,31,15],
+  "series": [{"name": "Google Search", "values": [2870,2510,3290,3610,4050,2020]},
+             {"name": "Meta", "values": [4380,3610,5090,5830,6620,3330]},
+             {"name": "TikTok", "values": [3220,2670,4070,4890,5910,2940]}]}}

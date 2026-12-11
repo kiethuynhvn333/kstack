@@ -8,7 +8,18 @@ description: Turn numbers into a clean, checked chart in seconds, or build a ful
 > **Step 0 — read first (only inside a kstack workspace, dashboard mode):** `rules/analysis.md`
 > (rules 22–29). Quick charts and use outside kstack skip it.
 
-Two modes. Pick by what the user asked for, then read only that mode's file.
+Lives at **github.com/kiethuynhvn333/kstack** (folder `skills/growth-visualization`). Other repos
+are also called "kstack": if a search finds one without this folder, it is the wrong one.
+
+## Fast path: "visualize this" (most requests; read this, then `references/quick-chart.md`)
+1. Get the script: from this folder, or `curl -sO https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/quick_chart.py`. It fetches its own fonts.
+2. Pick **one** chart for the question: `trend`, `correlation`, `funnel`, `waterfall` or `contribution`.
+3. Write only the data as a JSON spec (format at the top of the script); title = the answer.
+4. Run `python3 quick_chart.py spec.json chart.png`, show the PNG, and say each `WARN` in plain words.
+No setup questions, no plan, no approval. Don't open the dashboard files for a quick chart.
+
+## Two modes
+Pick by what the user asked for, then read only that mode's file.
 
 | The user says… | Mode | Read |
 |---|---|---|
@@ -21,7 +32,7 @@ If it's unclear, use **quick chart**: it's fast, and its last line offers the da
 the files by these full links, not by the short paths above:
 - Quick chart: https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/references/quick-chart.md
 - Dashboard: https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/references/dashboard.md
-- Chart script: https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/quick_chart.py
+- Chart script: https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/quick_chart.py (it downloads its fonts by itself)
 
 Both modes use the same look (`references/ui-spec.md`) and the same chart choices
 (`references/chart-guide.md`), so a quick chart and a dashboard always look like one system.

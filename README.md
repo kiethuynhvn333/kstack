@@ -12,7 +12,8 @@ Your memory stays in files you own. Use it with an AI agent that can read and wr
 
 > **New in v0.6:** say "visualize this" on any numbers in your chat and get a clean, checked chart in
 > one reply: trend, correlation, funnel, waterfall or share of total. Say "build me a growth dashboard"
-> for the full page (`skills/growth-visualization/`, renamed from growth-dashboard). See
+> for the full page (`skills/growth-visualization/`, renamed from growth-dashboard). In any AI tool,
+> say "use growth-visualization from kiethuynhvn333/kstack" so it finds this repo. See
 > [CHANGELOG.md](CHANGELOG.md). Set up kstack before v0.4? See "Upgrading from v0.3" below.
 
 The template uses Markdown files and shell scripts, versioned with Git. It works with file-reading agents such as Claude Code, Codex, Cursor and Gemini CLI, without a separate server or database.

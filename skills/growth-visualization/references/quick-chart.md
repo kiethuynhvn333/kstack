@@ -31,6 +31,14 @@ a gap (e.g. a missing month), say so.
 If the data fits two (e.g. sources per month: trend or contribution), pick from the user's words. If
 the words don't decide it either, ask the one numbered question.
 
+- **One question, one chart.** Never draw one chart per column. A wide table gets the one chart its
+  question needs; offer the others in one line afterwards.
+- **Ordered steps** (impressions → clicks → page views → purchases) with a bare "visualize this" →
+  `funnel`. A step counted in another unit (add-to-cart *events*, *sessions* among people) is left
+  out of the funnel or named in the note as a different unit; say which, in one line.
+- **Totals over time with a short last period** → `trend` with `partialLast` and `days` (days of
+  data in each period). The script then draws per day, so a half month doesn't look like a drop.
+
 ## Step 3 — Write the spec and draw
 Write the spec to a file (or pipe it), then run:
 ```
@@ -50,11 +58,12 @@ The full spec format is at the top of `assets/quick_chart.py`. Example:
 - Set `"people": true` when values count people (users, buyers, signups). People overlap across
   sources, so the script won't let their sum pass as unique people.
 - Give `total` when you have it (contribution): the script shows the rest as "Not linked" instead of hiding it.
-- `partialLast: true` when the last period is not complete.
+- `partialLast: true` when the last period is not complete, with `days` (e.g. `[31,28,31,30,31,15]`):
+  the chart is then drawn per day. Without `days` it is drawn as totals with a warning.
 
 **No skill folder in your sandbox** (you came from a GitHub link)? Try in this order:
 1. Download the script inside your code sandbox: `curl -sO https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/quick_chart.py`
-   (fonts are optional: without them it uses system fonts).
+   (it downloads its fonts by itself; without internet it uses system fonts).
 2. No internet in the sandbox: open that link with your browsing tool, save its full text as
    `quick_chart.py` in the sandbox, and run it. Copy it exactly; don't shorten it.
 3. Neither works: draw it yourself with the **style block** below, run the same checks by hand
