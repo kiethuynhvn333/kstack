@@ -88,7 +88,7 @@ FONT_URL = "https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/
 
 def _fetch_fonts():
     """Skill used from a link: get the fonts once, quietly. Without internet, system fonts are used."""
-    names = ("IBMPlexSans-Regular.ttf", "IBMPlexSans-Medium.ttf", "SourceSerif4-Regular.ttf")
+    names = ("Geist-Regular.ttf", "Geist-Medium.ttf", "Geist-SemiBold.ttf")
     if all(os.path.exists(os.path.join(FONT_DIR, n)) for n in names):
         return
     try:
@@ -116,9 +116,10 @@ def _font(name, fallback_family, weight="normal"):
     return font_manager.FontProperties(family=fallback_family, weight=weight)
 
 
-SANS = _font("IBMPlexSans-Regular.ttf", "sans-serif")
-SANS_MED = _font("IBMPlexSans-Medium.ttf", "sans-serif", "medium")
-SERIF = _font("SourceSerif4-Regular.ttf", "serif")
+SANS = _font("Geist-Regular.ttf", "sans-serif")
+SANS_MED = _font("Geist-Medium.ttf", "sans-serif", "medium")
+SERIF = _font("Geist-SemiBold.ttf", "sans-serif", "semibold")   # titles and big numbers (Geist SemiBold)
+MARK = font_manager.FontProperties(family="DejaVu Sans")   # Geist has no ✓: check marks use this
 
 
 # ---------- numbers ----------
@@ -276,8 +277,8 @@ def header_footer(fig, t, spec, checks):
     y = 0.03 + step * (len(checks) - 1)
     for level, text in checks:
         mark, col = {"ok": ("✓", t["ok"]), "info": ("·", t["muted"])}.get(level, ("!", t["warn"]))
-        fig.text(0.04, y, f"{mark}  {text}", fontproperties=SANS, fontsize=7.5, color=col,
-                 va="bottom", ha="left")
+        fig.text(0.04, y, mark, fontproperties=MARK, fontsize=7.5, color=col, va="bottom", ha="left")
+        fig.text(0.056, y, text, fontproperties=SANS, fontsize=7.5, color=col, va="bottom", ha="left")
         y -= step
 
 

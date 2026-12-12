@@ -5,13 +5,13 @@ spec; read it when you add or change anything by hand, or build the page in anot
 dashboard, a BI tool), so it still looks and reads the same.
 
 **The feel:** a quiet working page. Ink on a soft neutral background, white cards with hairline
-borders, big numbers in a serif, everything else in a plain sans. Color is used for meaning only:
+borders, big numbers in a bold modern sans (Geist), everything else in the same family. Color is used for meaning only:
 one color per source of growth, green/red for good/bad change. No gradients, no shadows on cards,
 no icons or emoji as decoration.
 
 ## Page order (top to bottom)
 
-1. **Header.** Page title (serif, regular weight) and one takeaway sentence in muted text with the
+1. **Header.** Page title (Geist SemiBold) and one takeaway sentence in muted text with the
    key numbers in bold: what happened in the chosen period, and which source drove it. Under it,
    once a refresh is due (`refreshedAt` + `refreshEvery` days), a red-bordered "Out of date" line
    telling the reader to say "refresh my growth dashboard". Never on sample data.
@@ -41,8 +41,9 @@ Define every color on `:root` and redefine it for dark mode (`prefers-color-sche
 | `--series-muted` | `#bdbcb5` | `#5b5a55` | "Not linked" and de-emphasised series |
 | `--s1`…`--s8` | `#2f6fd6 #d9822b #7a5bd6 #1f9e89 #c94f7c #8a9a2b #4aa3c9 #a0522d` | `#6f9ff2 #f2a65e #a68ef2 #4fcab3 #e883aa #b6c75d #80c7e8 #d48a64` | Sources of growth, in the order listed in the data |
 
-**Type:** numbers and the page title in **Source Serif 4** (weight 400); everything else in
-**IBM Plex Sans** (Google Fonts), each with a system fallback. Sizes: caption 12px, body 14px,
+**Type:** **Geist** (Google Fonts, SIL OFL) everywhere: titles and big numbers in Geist SemiBold
+(600, letter-spacing −0.02em), everything else in Geist Regular (400) / Medium (500), with a system
+sans fallback. Quick charts use the copies in `assets/fonts/`. Sizes: caption 12px, body 14px,
 heading 16px (weight 500), title 28px. `font-variant-numeric: tabular-nums` wherever numbers line up.
 
 **Space:** 4 / 8 / 12 / 16 / 24 px steps; card padding 16px; gap between cards 12px, between
@@ -52,7 +53,7 @@ chart cards, so the page works at phone width without sideways scrolling.
 
 ## Components
 
-- **Tile:** label line "Name · what it counts" (caption, muted); value (serif, title size); change
+- **Tile:** label line "Name · what it counts" (caption, muted); value (Geist SemiBold, title size); change
   line (caption): "+6.2% vs month before", green if the move is good, red if bad, grey for spend or
   when |change| < 0.5%. Rate metrics change in points ("+1.3 pts"). Totals in a partial period are
   compared per day ("per day vs month before").

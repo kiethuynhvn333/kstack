@@ -45,8 +45,8 @@ never 0. Missing values are skipped by the line chart (gaps, not drops to zero).
    Declining / New / No data, colored as in the UI spec), and the source's unit cost.
 
 Gridlines off on Dashboard. Fonts: Georgia for the title and big numbers, Arial for everything else
-(both exist in Excel and Google Sheets; in Google Sheets you may switch to Source Serif 4 and
-IBM Plex Sans under **More fonts** to match the web page exactly).
+(both exist in Excel and Google Sheets; in Google Sheets you may switch to Geist under
+**More fonts** to match the web page exactly).
 
 ## Refreshing
 - **Simple:** get the new numbers into `dashboard-data.json`, set `refreshedAt` to today, and run

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.3 — growth-visualization in Geist (2026-12-12)
+- **Modern font.** Quick charts and the HTML dashboard now use **Geist** (Google Fonts, SIL OFL):
+  titles and big numbers in SemiBold, the rest in Regular / Medium. Replaces IBM Plex Sans and Source
+  Serif 4. The skill ships 3 fixed-weight Geist files (made from the Google Fonts file, 270 KB
+  instead of 680 KB); check marks use a fallback font because Geist has no ✓.
+- The Excel workbook keeps Georgia / Arial (they exist everywhere); Google Sheets users can switch to Geist.
+
 ## v0.6.2 — growth-visualization: more charts, no made-up data, stays on for the whole chat (2026-12-12)
 From a user test in Claude, ChatGPT and Grok: the skill was dropped after the first chart, "graph chart"
 drew columns, an agent invented a weekly split to draw a line, and a combo chart was split in two.
