@@ -24,7 +24,7 @@ Charts marked ★ are built into `assets/dashboard-template.html`; charts marked
 | 13 | "What explains the change from last month?" | ◆ **Waterfall / bridge** (`waterfall`) | Leads Aug → Sep: +Google, −Meta, −Email… | Starts and ends with the totals; ups and downs in good/bad colors |
 | 14 | "Is today unusual?" (daily data) | **Line with a 7-day average** over faint daily dots | Daily leads | Mark weekends or known events if the user gives them |
 | 15 | "Same metric for each segment" | ◆ **Small multiples** (`trend` with `"layout": "panels"`) | Leads by city, 6 cities | Same scale on every small chart |
-| 16 | "How do spend and cost per lead move together?" | ◆ **Combo** (`combo`): columns on the left axis, line on the right | Spend by month (columns) + cost per lead (line) | Right axis from 0; line colored like its columns; legend says which axis is which |
+| 16 | "How do spend and cost per lead move together?" | ◆ **Combo** (`combo`): columns on the left axis, line on the right | Spend by month (columns) + cost per lead (line) | Several column series that add up are stacked (total on top, values inside); right axis from 0; line colored like its columns (then columns side by side); subtitle says which axis is which |
 
 ## Rules for every chart
 - **Two y-axes only in a combo chart** (◆ `combo`): columns on the left axis, a line on the right

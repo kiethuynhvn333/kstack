@@ -44,9 +44,8 @@ never 0. Missing values are skipped by the line chart (gaps, not drops to zero).
 5. The status table: source, group, value, share of total, change, status (Growing / Flat /
    Declining / New / No data, colored as in the UI spec), and the source's unit cost.
 
-Gridlines off on Dashboard. Fonts: Georgia for the title and big numbers, Arial for everything else
-(both exist in Excel and Google Sheets; in Google Sheets you may switch to Geist under
-**More fonts** to match the web page exactly).
+Gridlines off on Dashboard. Font: Arial everywhere (it exists in Excel and Google Sheets; in Google
+Sheets you may switch to Roboto, built in, to match the web page and charts exactly).
 
 ## Refreshing
 - **Simple:** get the new numbers into `dashboard-data.json`, set `refreshedAt` to today, and run

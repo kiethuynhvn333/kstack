@@ -4,14 +4,14 @@ Used by `skills/growth-visualization/` step 8. `assets/dashboard-template.html` 
 spec; read it when you add or change anything by hand, or build the page in another tool (a live
 dashboard, a BI tool), so it still looks and reads the same.
 
-**The feel:** a quiet working page. Ink on a soft neutral background, white cards with hairline
-borders, big numbers in a bold modern sans (Geist), everything else in the same family. Color is used for meaning only:
+**The feel:** a clean, Google-style working page. Ink on a soft cool-grey background, white cards
+with hairline borders, Roboto throughout (Medium for titles and big numbers). Color is used for meaning only:
 one color per source of growth, green/red for good/bad change. No gradients, no shadows on cards,
 no icons or emoji as decoration.
 
 ## Page order (top to bottom)
 
-1. **Header.** Page title (Geist SemiBold) and one takeaway sentence in muted text with the
+1. **Header.** Page title (Roboto Medium) and one takeaway sentence in muted text with the
    key numbers in bold: what happened in the chosen period, and which source drove it. Under it,
    once a refresh is due (`refreshedAt` + `refreshEvery` days), a red-bordered "Out of date" line
    telling the reader to say "refresh my growth dashboard". Never on sample data.
@@ -31,20 +31,27 @@ Define every color on `:root` and redefine it for dark mode (`prefers-color-sche
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--bg` | `#f6f6f3` | `#181817` | Page background |
-| `--panel` | `#ffffff` | `#222220` | Cards, tiles, table header |
-| `--line` | `#e3e2dd` | `#353532` | Card borders, table rules (1px) |
-| `--fg` | `#1c1c1a` | `#ecebe6` | Text, selected segment button |
-| `--muted` | `#6a6964` | `#a4a39d` | Notes, labels, axis text |
-| `--ok` / `--bad` / `--warn` | `#1d7a4c` / `#b42318` / `#9a6700` | `#5cc48e` / `#f4776b` / `#e3b252` | Good / bad change, pills |
-| `--grid` / `--axis` / `--ref` | `#ecebe6` / `#c8c7c1` / `#8c8b85` | `#2c2c2a` / `#4b4b47` / `#8c8b85` | Chart grid, axis, reference lines |
-| `--series-muted` | `#bdbcb5` | `#5b5a55` | "Not linked" and de-emphasised series |
-| `--s1`…`--s8` | `#2f6fd6 #d9822b #7a5bd6 #1f9e89 #c94f7c #8a9a2b #4aa3c9 #a0522d` | `#6f9ff2 #f2a65e #a68ef2 #4fcab3 #e883aa #b6c75d #80c7e8 #d48a64` | Sources of growth, in the order listed in the data |
+| `--bg` | `#f8f9fa` | `#171717` | Page background |
+| `--panel` | `#ffffff` | `#1f1f1f` | Cards, tiles, table header, quick-chart background |
+| `--line` | `#dadce0` | `#3c4043` | Card borders, table rules (1px) |
+| `--fg` | `#202124` | `#e8eaed` | Text, selected segment button, values on charts |
+| `--muted` | `#5f6368` | `#9aa0a6` | Notes, labels, axis text |
+| `--ok` / `--bad` / `--warn` | `#188038` / `#d93025` / `#b06000` | `#81c995` / `#f28b82` / `#fdd663` | Good / bad change, pills |
+| `--grid` / `--axis` / `--ref` | `#e8eaed` / `#dadce0` / `#80868b` | `#2d2e30` / `#3c4043` / `#80868b` | Chart grid, axis, reference lines |
+| `--series-muted` | `#c4c7cc` | `#5f6368` | "Not linked" and de-emphasised series |
+| `--s1`…`--s8` | `#3a76e0 #16a085 #a259d9 #ee6b1e #cf3f6c #2b9fc6 #9a8a12 #6d5cd6` | `#5a8ff0 #21a98d #ad6fe5 #ec7631 #e2558f #3ba7d4 #a99b25 #8a7ced` | Sources of growth, in the order listed in the data |
 
-**Type:** **Geist** (Google Fonts, SIL OFL) everywhere: titles and big numbers in Geist SemiBold
-(600, letter-spacing −0.02em), everything else in Geist Regular (400) / Medium (500), with a system
-sans fallback. Quick charts use the copies in `assets/fonts/`. Sizes: caption 12px, body 14px,
-heading 16px (weight 500), title 28px. `font-variant-numeric: tabular-nums` wherever numbers line up.
+The series colors pass the dataviz palette validator in both modes (lightness band, chroma,
+colorblind and normal-vision separation of neighbours, 3:1 against the background). Change them
+only with a rerun of that validator. A combo chart's single line uses `--s4` (orange) when there
+are up to 3 column series.
+
+**Type:** **Roboto** (Google Fonts, SIL OFL) everywhere: titles and big numbers in Roboto Medium
+(500, letter-spacing −0.01em), everything else in Roboto Regular (400); totals and table totals in
+Bold (700). System sans fallback (Arial / DejaVu Sans in sandboxes without Roboto). Quick charts use
+the copies in `assets/fonts/`. Sizes: caption 12px, body 14px, heading 16px (weight 500), title
+28px. `font-variant-numeric: tabular-nums` wherever numbers line up. Google Sans is not licensed
+for shipping, so it is never used.
 
 **Space:** 4 / 8 / 12 / 16 / 24 px steps; card padding 16px; gap between cards 12px, between
 sections 24px; corner radius 8px. Side gutter at least 16px; grids use
@@ -53,7 +60,7 @@ chart cards, so the page works at phone width without sideways scrolling.
 
 ## Components
 
-- **Tile:** label line "Name · what it counts" (caption, muted); value (Geist SemiBold, title size); change
+- **Tile:** label line "Name · what it counts" (caption, muted); value (Roboto Medium, title size); change
   line (caption): "+6.2% vs month before", green if the move is good, red if bad, grey for spend or
   when |change| < 0.5%. Rate metrics change in points ("+1.3 pts"). Totals in a partial period are
   compared per day ("per day vs month before").
@@ -72,8 +79,22 @@ chart cards, so the page works at phone width without sideways scrolling.
 
 ## Charts
 
-- Bars: max 32px wide, radius 2px, gap ~30% of the band. Lines: 2px, round caps and joins, a 2.5px
-  dot per point, end labels "Name value" pushed apart so they never overlap (no legend needed then).
+- Bars: max 32px wide, radius 2px, gap ~30% of the band. Lines: 2px, round caps and joins, a hollow
+  dot per point (background fill, series-color ring), end labels "Name value" pushed apart so they
+  never overlap (no legend needed then).
+- **Value labels (quick charts):** one line of up to 12 points gets a boxed value on every point
+  (background fill, hairline in the series color, text in `--fg`); each box takes the first free spot
+  above / below / further out, never on top of another label or the legend. Several lines: boxed
+  values just right of their last point, pushed apart.
+- **Stacked columns (quick charts, combo):** a 1.2pt background-colored gap between segments, the
+  compact value inside each segment when it fits (`$18.2K`, white; dropped when it does not fit),
+  the total on top in Medium. A partial last period is hatched, with its labels on a background chip.
+- **Combo layout:** a subtitle says which axis is which ("Stacked columns: Spend, left axis. Line:
+  Cost per lead, right axis."); no rotated axis titles. Both axes start at 0; the left axis gets
+  headroom so the columns stay below the line's lowest point when the data allow (columns fill
+  50–72% of the height); right-axis ticks sit on the left gridlines.
+- **Legend:** above the plot, under the subtitle; wraps to more rows instead of running off the image.
+  Title, subtitle and check lines wrap the same way, measured in the real font.
 - Grid: 1px `--grid` lines, 3–5 ticks; tick labels caption size in `--muted`; left margin measured
   from the widest tick label. Y-axis from 0 for counts and costs.
 - Stacked bars: sources stack in data order, "Not linked" on top in `--series-muted`; the label above

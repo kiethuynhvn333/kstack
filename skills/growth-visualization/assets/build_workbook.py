@@ -23,9 +23,9 @@ from openpyxl.utils import get_column_letter as col
 from openpyxl.worksheet.datavalidation import DataValidation
 
 # Tokens from references/ui-spec.md (light theme).
-SERIES = ["2F6FD6", "D9822B", "7A5BD6", "1F9E89", "C94F7C", "8A9A2B", "4AA3C9", "A0522D"]
-MUTED_SERIES, FG, MUTED, LINE, OK, BAD, WARN, BG = "BDBCB5", "1C1C1A", "6A6964", "E3E2DD", "1D7A4C", "B42318", "9A6700", "F6F6F3"
-SERIF, SANS = "Georgia", "Arial"
+SERIES = ["3A76E0", "16A085", "A259D9", "EE6B1E", "CF3F6C", "2B9FC6", "9A8A12", "6D5CD6"]
+MUTED_SERIES, FG, MUTED, LINE, OK, BAD, WARN, BG = "C4C7CC", "202124", "5F6368", "DADCE0", "188038", "D93025", "B06000", "F8F9FA"
+SERIF, SANS = "Arial", "Arial"   # Roboto look; Arial exists in Excel and Google Sheets
 TOTAL = "total"
 EMPTY = "\u2014"  # shown instead of a blank for empty / not-available values
 PEOPLE_RE = re.compile(r"signup|sign_up|seller|buyer|user|people|visitor|customer|member|lead_users", re.I)
@@ -136,7 +136,7 @@ def main(src, out):
     dash.title = "Dashboard"
     detail, notes, data, setup, calc = (wb.create_sheet(n) for n in ["Detail", "Notes", "Data", "Setup", "Calc"])
     for ws in (setup, calc):
-        ws.sheet_properties.tabColor = "BDBCB5"
+        ws.sheet_properties.tabColor = "C4C7CC"
 
     # ---------- Data: one long table ----------
     data.append(["period", "segment", "source", "days", "metric", "value"])
