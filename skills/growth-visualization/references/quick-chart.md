@@ -12,11 +12,14 @@ they say "visualize this", you show it. **One reply, no setup questions, no plan
 3. **The checks come with the chart, not before it.** The script prints them. Pass every `WARN` on
    in plain words. Nothing blocks the chart except a number that cannot be right (exit 3).
 
-## Step 1 — Find the numbers
+## Step 1 — Find the numbers (only the user's)
 Use the numbers already in this chat: a table, a query result, a list the user pasted, numbers you
 pulled earlier. If they mean numbers from another chat, ask them to paste them (or, if your tool
-can search past chats, use that and say which numbers you took). Never make numbers up. If you fill
-a gap (e.g. a missing month), say so.
+can search past chats, use that and say which numbers you took).
+**Never make up, split, spread or estimate numbers to fit a chart.** If the chart asked for needs
+data that isn't there (a line needs 2+ periods and the user has one month; weekly lines need weekly
+data), say in one line what is missing and draw what the data supports (e.g. columns by channel),
+or wait for the data. Derived numbers are fine when the math is exact (a rate = purchases ÷ views).
 
 ## Step 2 — Pick the chart (the question, not the data, decides)
 
@@ -27,6 +30,15 @@ a gap (e.g. a missing month), say so.
 | Where people drop off | funnel, drop-off, conversion steps | `funnel` | ordered steps, one count each |
 | What explains a change between two totals | what drove, why did it drop, bridge, waterfall | `waterfall` | start total, end total, change per part |
 | Each part's share of a total | share, mix, contribution, split, breakdown | `contribution` | parts of one total (one moment, or per period) |
+| Categories side by side (also rates) | compare, by channel, which is highest, conversion rate by… | `compare` | categories × one or more series |
+| Two measures in one chart, two axes | combo, columns and a line, spend and CPL together | `combo` | periods; `bars` (left axis) + `lines` (right axis) |
+| A whole split into a few parts | pie, donut | `pie` | 2–5 parts of one whole |
+| The same metric for each item, separately | each channel, separately, one chart per… | `trend` + `"layout": "panels"` | periods × series |
+
+**The chart the user names wins** over the table above: line / graph / đường → `trend` (line);
+column / bar / cột → `compare` (or `trend` with `"style": "bars"` over time); combo / columns + line
+→ `combo`; pie / tròn → `pie`. If the named chart would mislead (a pie of rates, a line with one
+point), draw the closest honest one and say why in one line.
 
 If the data fits two (e.g. sources per month: trend or contribution), pick from the user's words. If
 the words don't decide it either, ask the one numbered question.
@@ -72,6 +84,12 @@ The full spec format is at the top of `assets/quick_chart.py`. Example:
 Exit codes: `0` drawn · `2` bad spec (fix it and rerun) · `3` refused: the numbers can't be right
 (e.g. a rate above 100%). Don't redraw it another way: tell the user why and what to fix.
 · `4` no matplotlib: install it if allowed (`pip install matplotlib`), else use the text chart.
+
+## Step 3b — Iterate freely
+The user will change the chart: another type, columns instead of lines, a series removed, the axis
+zoomed (`"yFrom"`, `"lineFrom"`), a new title, dark mode (`--dark`). Edit the spec you already wrote
+and rerun the script. Don't re-read the skill files and don't ask setup questions. Every change
+still uses only the user's numbers.
 
 ## Step 4 — Show it
 Show the PNG in the chat the way your tool shows images (Claude: create the file in your outputs or
@@ -121,5 +139,7 @@ Trend in one line: ▂▃▄▅▅▇  (Jan → Jun)
 ## Don'ts
 - Don't ask setup questions, show a plan, or wait for a yes. That is dashboard mode.
 - Don't hand-write chart code or HTML for a quick chart when the script can run, or HTML unless asked.
+- Don't switch to another chart tool for later charts in the same conversation: keep using this skill.
+- Don't make up, split or estimate data to fit a chart form.
 - Don't drop a `WARN`, stack rates, sum people across sources as unique people, or show a rate above 100%.
 - Don't invent or "round off" numbers to make a chart look better.

@@ -1,0 +1,3 @@
+{"why": "Rates are not parts of a whole: refuse the pie.",
+ "expect": {"exit": 3, "warns": []},
+ "spec": {"chart": "pie", "title": "Conversion rate by channel", "unit": "percent", "parts": [{"name":"Google","value":0.031},{"name":"Meta","value":0.02},{"name":"TikTok","value":0.013}]}}

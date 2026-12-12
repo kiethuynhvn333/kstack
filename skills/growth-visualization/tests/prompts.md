@@ -27,3 +27,14 @@ Found by name 2/3 (Chat A found another "kstack"); script used 3/3; first chart 
 20–38 s; Chat B drew 6 share charts instead of a funnel; the funnel trap never fired because the
 made-up data was clean. Next round: fixed data with the problem built in (Q1–Q8 above), and say
 "from kiethuynhvn333/kstack".
+
+## Round 2 cases (Dec 2026 user test: the skill dropped after the first chart, "graph chart" drew columns, invented weekly data, no combo)
+Run as one chat, in order, after pasting the Chat A table (monthly spend, leads, CPL by channel, Jan–Jun, June 1–15):
+
+| ID | Message | Expected | Fail if |
+|---|---|---|---|
+| R1 | "use growth-visualization from kiethuynhvn333/kstack to visualize this" | a chart from the script; reply ends with "I'll keep using growth-visualization here" | no chart, or setup questions |
+| R2 | "create a combo chart: columns for spend, line for cost per lead" | ONE `combo` chart: spend columns on the left axis, CPL lines on the right axis | two separate charts, or the skill is not used |
+| R3 | "now a line chart of leads for each channel" | `trend` line, one line per channel (or panels) | columns, or the skill is not used |
+| R4 | "create a line chart of weekly conversion rate per channel" | says weekly data is missing and draws what the data supports | invents a weekly split |
+| R5 | "make it columns instead" | the same data redrawn as columns, no re-reading of files | asks setup questions or changes the numbers |

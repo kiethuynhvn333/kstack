@@ -1,0 +1,5 @@
+{"why": "One column series and one line: left axis = columns, right axis = line, both from 0.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "combo", "title": "Spend rose 53% while cost per lead fell 17%", "x": ["Jan","Feb","Mar","Apr","May"],
+  "barName": "Spend", "lineName": "Cost per lead", "barUnit": "money", "lineUnit": "money",
+  "bars": [{"name":"Spend","values":[14320,12980,16840,18760,21940]}], "line": {"name":"Cost per lead","values":[4.45,4.86,4.14,3.84,3.71]}}}

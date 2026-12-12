@@ -1,0 +1,4 @@
+{"why": "Trend with style bars and several series = grouped columns.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "trend", "title": "Leads grew on every channel", "style": "bars",
+  "x": ["Jan","Feb","Mar"], "series": [{"name":"Google","values":[2870,2510,3290]},{"name":"Meta","values":[4380,3610,5090]}]}}

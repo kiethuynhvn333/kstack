@@ -1,0 +1,6 @@
+{"why": "User test Dec 2026: spend as columns (left axis) and cost per lead as lines (right axis) in ONE chart, like Google Sheets.",
+ "expect": {"exit": 0, "warns": ["partial"]},
+ "spec": {"chart": "combo", "title": "TikTok's cost per lead fell as its spend grew", "partialLast": true,
+  "x": ["Jan","Feb","Mar","Apr","May","Jun"], "barName": "Spend", "lineName": "Cost per lead", "barUnit": "money", "lineUnit": "money",
+  "bars": [{"name":"Google Search","values":[12480,11340,13920,14850,16120,8340]},{"name":"Meta","values":[18250,15960,20340,22180,24650,12860]},{"name":"TikTok","values":[14320,12980,16840,18760,21940,11680]}],
+  "lines": [{"name":"Google Search","values":[4.35,4.52,4.23,4.11,3.98,4.13]},{"name":"Meta","values":[4.17,4.42,4.00,3.80,3.72,3.86]},{"name":"TikTok","values":[4.45,4.86,4.14,3.84,3.71,3.97]}]}}

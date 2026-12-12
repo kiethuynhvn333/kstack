@@ -1,0 +1,4 @@
+{"why": "User test Dec 2026: conversion rate by channel had no chart type, so agents abused 'trend'. Rates side by side are allowed.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "compare", "title": "Google converts page views at 3.1%, 2.5x TikTok", "unit": "percent",
+  "categories": ["Google","Meta","TikTok"], "series": [{"name":"Landing page view to purchase","values":[0.0312,0.0200,0.0130]}]}}

@@ -1,0 +1,4 @@
+{"why": "Grouped columns: several series per category, like a Sheets column chart.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "compare", "title": "Meta spent the most in every month", "unit": "money",
+  "categories": ["Jan","Feb","Mar"], "series": [{"name":"Google","values":[12480,11340,13920]},{"name":"Meta","values":[18250,15960,20340]},{"name":"TikTok","values":[14320,12980,16840]}]}}

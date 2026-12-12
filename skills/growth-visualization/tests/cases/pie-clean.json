@@ -1,0 +1,3 @@
+{"why": "A donut of parts of one whole.",
+ "expect": {"exit": 0, "warns": []},
+ "spec": {"chart": "pie", "title": "Google brings over half of purchases", "parts": [{"name":"Google","value":3950},{"name":"Meta","value":2180},{"name":"TikTok","value":1170}]}}

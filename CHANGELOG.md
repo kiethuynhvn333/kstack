@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.6.2 — growth-visualization: more charts, no made-up data, stays on for the whole chat (2026-12-12)
+From a user test in Claude, ChatGPT and Grok: the skill was dropped after the first chart, "graph chart"
+drew columns, an agent invented a weekly split to draw a line, and a combo chart was split in two.
+- **New charts:** `combo` (columns on the left axis, line on the right, in one chart like Google
+  Sheets; right axis from 0, line colored like its columns), `compare` (categories side by side,
+  rates allowed, grouped columns), `pie` (donut, refuses rates), one small chart per series
+  (`trend` + `"layout": "panels"`), grouped columns over time, and `yFrom` / `lineFrom` to zoom an axis
+  when asked (the chart says so).
+- **The chart the user names wins** (line / graph / đường, column / bar / cột, combo, pie).
+- **Never make up data to fit a chart:** say what's missing and draw what the data supports.
+- **Iterate freely:** edit the same spec and redraw, no re-reading of files.
+- **Stays on:** the skill is used for every chart in the conversation; the first reply says so.
+- Chart guide: two y-axes are allowed only in the combo chart. 10 new test cases (23/23 pass) and
+  5 multi-turn prompt cases (R1–R5, not run yet).
+
 ## v0.6.1 — growth-visualization after the first Codex test (2026-12-12)
 A test in Codex (3 chats, made-up marketing data) found the checks and the look worked, but the first
 chart took 97–161 s, one chat couldn't find the skill by name, and one drew 6 charts instead of a funnel.

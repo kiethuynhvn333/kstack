@@ -1,0 +1,4 @@
+{"why": "Horizontal, sorted, with a missing value shown as empty.",
+ "expect": {"exit": 0, "warns": ["missing"]},
+ "spec": {"chart": "compare", "title": "Ho Chi Minh City leads on signups", "orientation": "horizontal", "sort": true,
+  "categories": ["Hanoi","Ho Chi Minh City","Da Nang","Can Tho"], "series": [{"name":"Signups","values":[820,1460,310,null]}]}}

@@ -1,6 +1,6 @@
 ---
 name: growth-visualization
-description: Turn numbers into a clean, checked chart in seconds, or build a full growth dashboard. Quick chart (default) takes numbers already in the chat (a table, a query result, a pasted list) and draws the right chart for the question, with no setup questions: trend over time, correlation between two numbers, funnel drop-off, waterfall (what explains a change), or contribution (each part's share of a total). It shows the chart in the chat with a one-line takeaway and flags numbers that would mislead (partial periods, people counted twice, rates above 100%, links that are only time). Dashboard mode builds a full growth dashboard (key metrics, what each source contributes, whether each is growing) as a live page, HTML file or Excel / Google Sheets workbook. Use when the user says "visualize this", "chart this", "plot these numbers", "show the trend", "is X linked to Y", "show the funnel", "what drove the change", "share by channel", "use growth-visualization", "growth dashboard", or "refresh my growth dashboard".
+description: Turn numbers into a clean, checked chart in seconds, or build a full growth dashboard. Quick chart (default) takes numbers already in the chat and draws the chart asked for, or the right one for the question: line or trend, column or bar, combo (columns + line on two axes), pie, correlation, funnel, waterfall, share of total, one chart per channel. It never makes up data, lets the user change the chart freely, and flags numbers that would mislead (partial periods, people counted twice, rates above 100%, links that are only time). Dashboard mode builds a full growth dashboard as a live page, HTML file or Excel / Google Sheets workbook. Use when the user says "visualize this", "chart this", "plot", "line chart", "column chart", "combo chart", "pie chart", "show the trend", "what drove the change", "use growth-visualization", "growth dashboard", or "refresh my growth dashboard".
 ---
 
 # Growth visualization
@@ -13,10 +13,19 @@ are also called "kstack": if a search finds one without this folder, it is the w
 
 ## Fast path: "visualize this" (most requests; read this, then `references/quick-chart.md`)
 1. Get the script: from this folder, or `curl -sO https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/quick_chart.py`. It fetches its own fonts.
-2. Pick **one** chart for the question: `trend`, `correlation`, `funnel`, `waterfall` or `contribution`.
-3. Write only the data as a JSON spec (format at the top of the script); title = the answer.
+2. Pick the chart: **the one the user names** (line, column, combo, pie…), else the one for the
+   question: `trend`, `compare`, `combo`, `pie`, `correlation`, `funnel`, `waterfall`, `contribution`.
+3. Write only the user's data as a JSON spec (format at the top of the script); title = the answer.
 4. Run `python3 quick_chart.py spec.json chart.png`, show the PNG, and say each `WARN` in plain words.
-No setup questions, no plan, no approval. Don't open the dashboard files for a quick chart.
+
+Always:
+- **Never make up data to fit a chart.** If the data can't fill the chart asked for (a line needs
+  2+ periods, the user gave one month), say what's missing in one line and draw what the data supports.
+- **Let the user iterate.** "Make it a line", "columns instead", "zoom the axis", "drop TikTok": edit
+  the same spec and redraw. Don't re-read these files for a change.
+- **Stay with this skill for every chart in this conversation**, until the user says otherwise. End
+  the first chart reply with: "Ask for any other chart: I'll keep using growth-visualization here."
+- No setup questions, no plan, no approval. Don't open the dashboard files for a quick chart.
 
 ## Two modes
 Pick by what the user asked for, then read only that mode's file.

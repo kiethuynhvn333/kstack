@@ -12,7 +12,8 @@ Exit codes: 0 drawn (printed lines start OK, NOTE or WARN; every WARN needs a wo
 2 bad spec, 3 refused (a number that cannot be right, e.g. a rate above 100%).
 
 SPEC (all types)
-  "chart":    "trend" | "correlation" | "funnel" | "waterfall" | "contribution"
+  "chart":    "trend" | "compare" | "combo" | "correlation" | "funnel" | "waterfall" |
+              "contribution" | "pie"
   "title":    the answer in plain words, e.g. "Leads grew 18% from Jan to Jun"
   "note":     optional: what is measured, units, what is left out
   "unit":     "int" (default) | "money" | "percent" (values as 0-1 fractions) | "number"
@@ -23,7 +24,18 @@ SPEC (all types)
 trend         "x": ["Jan", ...], "series": [{"name", "values": [...]}], "partialLast": false,
               "days": [31, 28, ...] days of data per period: with partialLast, the chart is drawn
               per day so a half month is not shown as a drop ("perDay": true forces it),
-              "style": "line" (default) | "bars"
+              "style": "line" (default) | "bars" (columns; grouped when there are several series),
+              "layout": "panels" draws one small chart per series on the same scale,
+              "yFrom": a number to start the axis there instead of 0 (says so on the chart)
+compare       categories side by side (also rates): "categories": ["Google", ...],
+              "series": [{"name", "values": [...]}] (several series = grouped columns),
+              "orientation": "vertical" (default) | "horizontal", "sort": true, "yFrom"
+combo         columns + line in one chart, like Google Sheets: "x": [...],
+              "bars": [{"name", "values"}] on the LEFT axis, "lines": [{"name", "values"}] on the RIGHT
+              axis ("line": {...} for one), "barName": "Spend", "lineName": "Cost per lead",
+              "barUnit", "lineUnit", "partialLast". The right axis starts at 0 unless "lineFrom" is given.
+              A line with the same name as a column series gets the same color.
+pie           "parts": [{"name", "value"}], "total": optional, "unlinked": optional name. A donut.
 correlation   "points": [{"label", "x", "y"}], "xName", "yName", "xUnit", "yUnit",
               "overTime": true when the points are periods in time order
 funnel        "steps": [{"name", "value"}], "samePeople": true
@@ -230,8 +242,24 @@ def layout(fig, spec, checks):
     w, _ = fig.get_size_inches()
     h = 4.2 + 0.2 * (n - 1)
     fig.set_size_inches(w, h)
+    panels = getattr(fig, "_panels", None)
+    if panels:
+        h += 1.7 * (panels[0] - 1)
+        fig.set_size_inches(w, h)
     foot = (0.32 + 0.2 * n) / h          # inches for x labels + check lines
     head = (0.75 if spec.get("note") else 0.6) / h
+    if getattr(fig, "_legend_row", False):
+        head += 0.22 / h
+    if panels:
+        rows, cols, axes = panels
+        bottom, top = foot + 0.06, 1 - head - 0.06
+        left, right, hg, vg = 0.07, 0.97, 0.05, 0.42 / h
+        cw = (right - left - hg * (cols - 1)) / cols
+        rh = (top - bottom - vg * (rows - 1)) / rows
+        for k, ax in enumerate(axes):
+            r, c = divmod(k, cols)
+            ax.set_position([left + c * (cw + hg), top - (r + 1) * rh - r * vg, cw, rh])
+        return
     for ax in fig.axes:
         x0, _, wd, _ = ax.get_position().bounds
         ax.set_position([x0, foot + 0.06, wd, 1 - head - foot - 0.12])
@@ -311,6 +339,18 @@ def draw_trend(spec, t, checks):
     if not any(c[0] == "warn" for c in checks):
         checks.append(("ok", f"{len(x)} periods, {len(series)} series, no gaps; partial periods handled"))
 
+    xl = list(x)
+    if partial:
+        xl[-1] = f"{xl[-1]} ({days[-1]:g} days)" if days else f"{xl[-1]} (partial)"
+    if spec.get("layout") == "panels" and len(series) > 1:
+        return trend_panels(spec, t, checks, xl, series, unit, cur)
+    if spec.get("style") == "bars" and len(series) > 1:
+        fig = new_fig(t, len(checks))
+        ax = fig.add_axes([0.08, 0.13, 0.88, 0.66])
+        grouped_bars(fig, ax, t, xl, series, unit, cur, partial_last=partial and not per_day)
+        y_from(ax, spec, checks, unit, cur)
+        return fig
+
     fig = new_fig(t, len(checks))
     ax = fig.add_axes([0.08, 0.13 + 0.04 * (len(checks) - 1), 0.74 if len(series) > 1 else 0.86, 0.66 - 0.04 * (len(checks) - 1)])
     style_axes(ax, t, unit, cur)
@@ -353,9 +393,7 @@ def draw_trend(spec, t, checks):
                         textcoords="offset points", ha="center", fontproperties=SANS, fontsize=8, color=col)
     ax.set_ylim(bottom=0) if style == "bars" else None
     top_on_tick(ax)
-    xl = list(x)
-    if partial:
-        xl[-1] = f"{xl[-1]} ({days[-1]:g} days)" if days else f"{xl[-1]} (partial)"
+    y_from(ax, spec, checks, unit, cur)
     ax.set_xticks(idx)
     ax.set_xticklabels(xl)
     fix_ticklabel_fonts(ax)
@@ -659,7 +697,300 @@ def draw_contribution(spec, t, checks):
     return fig
 
 
-DRAW = {"trend": draw_trend, "correlation": draw_correlation, "funnel": draw_funnel,
+def y_from(ax, spec, checks, unit, cur, key="yFrom"):
+    """The user asked to start the axis above 0 (to see small changes): allowed, and said on the chart."""
+    v = spec.get(key)
+    if v is None:
+        return
+    v = num(v, key)
+    lo, hi = ax.get_ylim()
+    if v >= hi:
+        raise BadSpec(f"'{key}' ({v:g}) is above every value")
+    ax.set_ylim(v, hi)
+    checks.append(("info", f"The axis starts at {tick_fmt(unit, cur)(v)}, not 0: differences look bigger than they are"))
+
+
+def nice_step(raw):
+    if raw <= 0:
+        return 1
+    e = 10 ** math.floor(math.log10(raw))
+    for m in (1, 2, 2.5, 5, 10):
+        if m * e >= raw - 1e-12:
+            return m * e
+    return 10 * e
+
+
+def legend_row(fig, ax, t, items):
+    """Small swatches + names above the plot, left aligned (ui-spec legend)."""
+    from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
+    handles = []
+    for name, col, kind in items:
+        if kind == "line":
+            handles.append(Line2D([0], [0], color=col, lw=2, marker="o", ms=3, label=name))
+        else:
+            handles.append(Patch(facecolor=col, edgecolor="none", label=name))
+    leg = ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.02), ncol=min(len(items), 6),
+                    frameon=False, prop=SANS, fontsize=8, handlelength=1.1, handleheight=0.7,
+                    columnspacing=1.4, borderaxespad=0, labelcolor=t["fg"])
+    for txt in leg.get_texts():
+        txt.set_fontproperties(SANS)
+        txt.set_fontsize(8)
+    fig._legend_row = True
+
+
+def grouped_bars(fig, ax, t, cats, series, unit, cur, partial_last=False, colors=None, alpha=1.0,
+                 labels=True, legend=True):
+    style_axes(ax, t, unit, cur)
+    n = len(series)
+    width = 0.72 / n if n > 1 else 0.5
+    idx = list(range(len(cats)))
+    for k, s in enumerate(series):
+        col = (colors or {}).get(s["name"], t["series"][k % 8])
+        xs = [i - 0.36 + width * (k + 0.5) if n > 1 else i for i in idx]
+        vals = [v or 0 for v in s["values"]]
+        bars = ax.bar(xs, vals, width=width * 0.9, color=col, alpha=alpha, zorder=2)
+        if partial_last:
+            bars[-1].set_hatch("////")
+            bars[-1].set_edgecolor(t["bg"])
+            bars[-1].set_alpha(alpha * 0.6)
+        if labels and len(cats) * n <= 18:
+            for xv, v in zip(xs, s["values"]):
+                if v is None:
+                    ax.text(xv, 0, "—", ha="center", va="bottom", fontproperties=SANS, fontsize=8, color=t["muted"])
+                else:
+                    ax.text(xv, v, fmt(v, unit, cur), ha="center", va="bottom" if v >= 0 else "top",
+                            fontproperties=SANS, fontsize=7 if n > 1 else 8, color=t["fg"])
+    lo = min([0] + [v for s in series for v in s["values"] if v is not None])
+    ax.set_ylim(bottom=lo)
+    top_on_tick(ax)
+    ax.set_xticks(idx)
+    ax.set_xticklabels(cats)
+    ax.set_xlim(-0.6, len(cats) - 0.4)
+    fix_ticklabel_fonts(ax)
+    if legend and n > 1:
+        legend_row(fig, ax, t, [(s["name"], (colors or {}).get(s["name"], t["series"][k % 8]), "bar")
+                                for k, s in enumerate(series)])
+
+
+def read_series(series, n, unit, what):
+    if not series:
+        raise BadSpec(f"{what} needs at least one series")
+    out = []
+    for s in series:
+        vals = s.get("values", [])
+        if len(vals) != n:
+            raise BadSpec(f"series '{s.get('name')}' has {len(vals)} values for {n} categories")
+        vals = [num(v, s.get("name")) for v in vals]
+        check_percent(vals, unit, s.get("name"))
+        out.append({"name": str(s.get("name", "")), "values": vals})
+    return out
+
+
+def draw_compare(spec, t, checks):
+    unit, cur = spec.get("unit", "int"), spec.get("currency", "$")
+    cats = [str(c) for c in (spec.get("categories") or [])]
+    if not cats:
+        raise BadSpec("compare needs 'categories'")
+    series = spec.get("series") or ([{"name": spec.get("name", ""), "values": spec["values"]}] if spec.get("values") else [])
+    series = read_series(series, len(cats), unit, "compare")
+    if spec.get("sort") and len(series) == 1:
+        order = sorted(range(len(cats)), key=lambda i: -(series[0]["values"][i] or 0))
+        cats = [cats[i] for i in order]
+        series[0]["values"] = [series[0]["values"][i] for i in order]
+    if any(v is None for s in series for v in s["values"]):
+        checks.append(("warn", "Some values are missing: shown as empty, not as 0"))
+    if unit == "percent":
+        checks.append(("ok", "Rates compared side by side, never added up"))
+    elif not checks:
+        checks.append(("ok", f"{len(cats)} categories, {len(series)} series"))
+    fig = new_fig(t, len(checks))
+    if spec.get("orientation") == "horizontal":
+        ax = fig.add_axes([0.22, 0.13, 0.7, 0.66])
+        ax.set_facecolor(t["bg"])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_xticks([])
+        n = len(series)
+        h = 0.72 / n if n > 1 else 0.55
+        ys = list(range(len(cats)))[::-1]
+        top = max([v for s in series for v in s["values"] if v is not None] + [1e-9])
+        for k, s in enumerate(series):
+            col = t["series"][k % 8]
+            yk = [y + 0.36 - h * (k + 0.5) if n > 1 else y for y in ys]
+            ax.barh(yk, [v or 0 for v in s["values"]], height=h * 0.9, color=col, zorder=2)
+            for yy, v in zip(yk, s["values"]):
+                ax.text((v or 0) + top * 0.015, yy, fmt(v, unit, cur), va="center", ha="left",
+                        fontproperties=SANS, fontsize=8, color=t["fg"] if v is not None else t["muted"])
+        ax.set_yticks(ys)
+        ax.set_yticklabels(cats)
+        ax.tick_params(length=0, pad=8)
+        ax.set_xlim(0, top * 1.25)
+        fix_ticklabel_fonts(ax)
+        for lab in ax.get_yticklabels():
+            lab.set_color(t["fg"])
+            lab.set_fontsize(9)
+        if n > 1:
+            legend_row(fig, ax, t, [(s["name"], t["series"][k % 8], "bar") for k, s in enumerate(series)])
+        return fig
+    ax = fig.add_axes([0.08, 0.13, 0.88, 0.66])
+    grouped_bars(fig, ax, t, cats, series, unit, cur)
+    y_from(ax, spec, checks, unit, cur)
+    return fig
+
+
+def draw_combo(spec, t, checks):
+    x = [str(v) for v in (spec.get("x") or [])]
+    if not x:
+        raise BadSpec("combo needs 'x'")
+    bu, lu = spec.get("barUnit", spec.get("unit", "int")), spec.get("lineUnit", "int")
+    cur = spec.get("currency", "$")
+    bars = read_series(spec.get("bars"), len(x), bu, "combo 'bars'")
+    lines = read_series(spec.get("lines") or ([spec["line"]] if spec.get("line") else []), len(x), lu, "combo 'lines'")
+    if len(lines) > 4:
+        checks.append(("warn", f"{len(lines)} lines on the right axis are hard to read; consider fewer"))
+    names = []
+    for s in bars + lines:
+        if s["name"] not in names:
+            names.append(s["name"])
+    colors = {nm: t["series"][k % 8] for k, nm in enumerate(names)}
+    shared = any(s["name"] in [b["name"] for b in bars] for s in lines)
+    partial = bool(spec.get("partialLast"))
+    xl = list(x)
+    if partial:
+        xl[-1] = f"{xl[-1]} (partial)"
+        checks.append(("warn", f"{x[-1]} is partial: its columns (totals) are not comparable to full periods; "
+                               "a line of rates or averages is"))
+    fig = new_fig(t, len(checks))
+    ax = fig.add_axes([0.09, 0.13, 0.8, 0.66])
+    grouped_bars(fig, ax, t, xl, bars, bu, cur, partial_last=partial, colors=colors,
+                 alpha=0.42 if shared else 1.0, labels=False, legend=False)
+    ax2 = ax.twinx()
+    idx = list(range(len(x)))
+    for s in lines:
+        col = colors[s["name"]] if (shared or len(lines) > 1) else t["series"][len(bars) % 8]
+        colors[s["name"] + " (line)"] = col
+        ys = [v if v is not None else float("nan") for v in s["values"]]
+        ax2.plot(idx, ys, color=col, lw=2.2, marker="o", ms=3.5, zorder=5, solid_capstyle="round")
+    # right axis from 0, with ticks lined up on the left axis gridlines
+    lticks = [v for v in ax.get_yticks() if ax.get_ylim()[0] - 1e-9 <= v <= ax.get_ylim()[1] + 1e-9]
+    nint = max(1, len(lticks) - 1)
+    lmax = max([v for s in lines for v in s["values"] if v is not None] + [1e-9])
+    lo = 0.0
+    if spec.get("lineFrom") is not None:
+        lo = num(spec["lineFrom"], "lineFrom")
+        checks.append(("info", f"The right axis starts at {tick_fmt(lu, cur)(lo)}, not 0: the line's moves look bigger than they are"))
+    step = nice_step((lmax - lo) / nint)
+    ax2.set_ylim(lo, lo + step * nint)
+    ax2.set_yticks([lo + step * i for i in range(nint + 1)])
+    ax2.yaxis.set_major_formatter(plt.FuncFormatter(tick_fmt(lu, cur)))
+    for sp in ax2.spines.values():
+        sp.set_visible(False)
+    one = len(lines) == 1
+    rc = colors[lines[0]["name"] + " (line)"] if one else t["muted"]
+    ax2.tick_params(length=0, colors=rc, labelsize=8.5, pad=6)
+    if one and not shared and len(bars) == 1:
+        ax.tick_params(axis="y", colors=colors[bars[0]["name"]])
+    fix_ticklabel_fonts(ax2)
+    bn, ln = spec.get("barName", "Columns"), spec.get("lineName", "Line")
+    ax.set_ylabel(f"{bn} (columns)", fontproperties=SANS, fontsize=8, color=t["muted"])
+    ax2.set_ylabel(f"{ln} (line)", fontproperties=SANS, fontsize=8, color=t["muted"], rotation=270, labelpad=14)
+    items = []
+    if shared or len(bars) > 1 or len(lines) > 1:
+        items = [(nm, colors[nm], "bar") for nm in names]
+        items.append((f"columns = {bn}, left axis", t["smuted"], "bar"))
+        items.append((f"line = {ln}, right axis", t["muted"], "line"))
+    else:
+        items = [(f"{bars[0]['name'] or bn} (columns, left axis)", colors[bars[0]["name"]], "bar"),
+                 (f"{lines[0]['name'] or ln} (line, right axis)", rc, "line")]
+    legend_row(fig, ax, t, items)
+    if not any(c[0] == "warn" for c in checks):
+        checks.append(("ok", "Columns on the left axis, line on the right axis" + ("" if lo else ", both from 0")))
+    return fig
+
+
+def trend_panels(spec, t, checks, xl, series, unit, cur):
+    n = len(series)
+    cols = min(3, n)
+    rows = math.ceil(n / cols)
+    fig = new_fig(t, len(checks))
+    axes = [fig.add_axes([0, 0, 0.1, 0.1]) for _ in range(n)]
+    fig._panels = (rows, cols, axes)
+    top = max([v for s in series for v in s["values"] if v is not None] + [1e-9])
+    for k, (ax, s) in enumerate(zip(axes, series)):
+        style_axes(ax, t, unit, cur)
+        col = t["series"][k % 8]
+        idx = list(range(len(xl)))
+        ys = [v if v is not None else float("nan") for v in s["values"]]
+        ax.plot(idx, ys, color=col, lw=2, marker="o", ms=3, solid_capstyle="round")
+        ax.set_ylim(0, top * 1.08)
+        top_on_tick(ax)
+        if spec.get("yFrom") is not None:
+            ax.set_ylim(num(spec["yFrom"], "yFrom"), ax.get_ylim()[1])
+        last = next((v for v in reversed(s["values"]) if v is not None), None)
+        ax.set_title(f"{s['name']}  {fmt(last, unit, cur)}", loc="left", fontproperties=SANS, fontsize=9,
+                     color=col, pad=4)
+        ax.set_xticks(idx if len(xl) <= 6 else [0, len(xl) // 2, len(xl) - 1])
+        ax.set_xticklabels(xl if len(xl) <= 6 else [xl[0], xl[len(xl) // 2], xl[-1]])
+        if k % cols:
+            ax.set_yticklabels([])
+        fix_ticklabel_fonts(ax)
+        for lab in ax.get_xticklabels():
+            lab.set_fontsize(7.5)
+    checks[:] = [c for c in checks if c[0] != "ok"]
+    if spec.get("yFrom") is not None:
+        checks.append(("info", "The axis does not start at 0: differences look bigger than they are"))
+    if not any(c[0] == "warn" for c in checks):
+        checks.append(("ok", f"One chart per series, all on the same scale ({n} panels)"))
+    return fig
+
+
+def draw_pie(spec, t, checks):
+    unit, cur = spec.get("unit", "int"), spec.get("currency", "$")
+    parts = [dict(p) for p in spec.get("parts") or []]
+    if len(parts) < 2:
+        raise BadSpec("pie needs at least 2 'parts'")
+    for p in parts:
+        p["value"] = num(p["value"], p.get("name"))
+        if p["value"] is None or p["value"] < 0:
+            raise Refuse("A pie slice cannot be negative or empty. For ups and downs, use a waterfall.")
+    sm = sum(p["value"] for p in parts)
+    if unit == "percent" and not 0.98 <= sm <= 1.02:
+        raise Refuse(f"These rates add up to {sm * 100:.0f}%, not 100%: they are not parts of one whole. "
+                     "Compare them side by side instead (chart 'compare').")
+    tot = num(spec["total"], "total") if spec.get("total") is not None else None
+    unl = spec.get("unlinked") or "Not linked"
+    if tot is not None and not spec.get("people") and tot - sm > max(tot, 1) * 0.005:
+        parts.append({"name": unl, "value": tot - sm})
+        checks.append(("warn", f"Parts cover {fmt(sm / tot, 'percent')} of the total: the rest is shown as '{unl}', not hidden"))
+    if spec.get("people"):
+        checks.append(("warn", "People overlap across sources: slices are shares of the sum of sources, not of unique people"))
+    if len(parts) > 5:
+        checks.append(("warn", f"{len(parts)} slices are hard to compare by eye: sorted bars read better"))
+    if not any(c[0] == "warn" for c in checks):
+        checks.append(("ok", f"Slices add up to the whole ({fmt(sum(p['value'] for p in parts), unit, cur)})"))
+    body = sorted([p for p in parts if p["name"] != unl], key=lambda p: -p["value"])
+    parts = body + [p for p in parts if p["name"] == unl]
+    total = sum(p["value"] for p in parts)
+    fig = new_fig(t, len(checks))
+    ax = fig.add_axes([0.06, 0.13, 0.88, 0.66])
+    cols = [t["smuted"] if p["name"] == unl else t["series"][k % 8] for k, p in enumerate(parts)]
+    wedges, _ = ax.pie([p["value"] for p in parts], colors=cols, startangle=90, counterclock=False,
+                       wedgeprops=dict(width=0.38, edgecolor=t["bg"], linewidth=2))
+    for w, p in zip(wedges, parts):
+        ang = math.radians((w.theta1 + w.theta2) / 2)
+        xo, yo = math.cos(ang), math.sin(ang)
+        ax.annotate(f"{p['name']}  {fmt(p['value'] / total, 'percent')}", xy=(0.81 * xo, 0.81 * yo),
+                    xytext=(1.18 * xo, 1.12 * yo), ha="left" if xo >= 0 else "right", va="center",
+                    fontproperties=SANS, fontsize=8.5, color=t["fg"],
+                    arrowprops=dict(arrowstyle="-", color=t["axis"], lw=0.8))
+    ax.text(0, 0.06, fmt(total, unit, cur), ha="center", va="center", fontproperties=SERIF, fontsize=16, color=t["fg"])
+    ax.text(0, -0.16, "total", ha="center", va="center", fontproperties=SANS, fontsize=8, color=t["muted"])
+    ax.set_aspect("equal")
+    return fig
+
+
+DRAW = {"trend": draw_trend, "compare": draw_compare, "combo": draw_combo, "pie": draw_pie, "correlation": draw_correlation, "funnel": draw_funnel,
         "waterfall": draw_waterfall, "contribution": draw_contribution}
 
 
