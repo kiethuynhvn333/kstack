@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.7.0 — growth-visualization: Google-style look, stacked combo, works in Gemini (2026-12-12)
+From a Gemini test: Gemini could not load the skill from the GitHub link (its sandbox has no
+internet), drew its own matplotlib chart, and the user preferred that clean look. That chart also
+misled: its cost-per-lead axis started at $3.25, labels collided, and the half month was not flagged.
+- **New look (charts, dashboard, workbook).** Roboto (Google Fonts, SIL OFL) replaces Geist; cool
+  Google-style greys; a new 8-color palette that passes the dataviz validator in light and dark
+  (colorblind and normal-vision separation, 3:1 contrast). Hollow dots on lines, boxed value labels
+  that never overlap other labels, subtitle that says which axis is which, no rotated axis titles.
+- **Stacked combo.** Several column series that add up are stacked by default: values inside each
+  segment (dropped when they don't fit), the total on top, partial period hatched. `"stack": false`
+  puts them side by side; rates, people and negatives are never stacked. Both axes still start at 0;
+  the left axis gets headroom so the columns sit below the line.
+- **Nothing is cut off any more.** Title, subtitle, legend and check lines are wrapped by measuring
+  the real font; the legend wraps to more rows. (Before: a long legend and long WARN lines ran off the image.)
+- **Proof the real script drew the chart.** Every run ends with `SCRIPT quick_chart v0.7.0 intact`,
+  or `CHANGED` when a copy was shortened or retyped (CRLF and trailing spaces still count as intact).
+  `--version` prints the same; `--stamp` updates the stamp after an edit; the tests fail if it is stale.
+- **Gemini.** `gemini/`: Gem instructions, a zip of the knowledge files (`quick_chart.py.txt`, the
+  quick-chart and chart guides, `SKILL.md`) and setup steps. Not yet tested in Gemini: cases G1–G4.
+  Offline, the script skips the font download after one try and uses the system sans quietly.
+- Tests: 23 chart cases + a check that the Gemini pack matches the source files (24/24 pass).
+
 ## v0.6.3 — growth-visualization in Geist (2026-12-12)
 - **Modern font.** Quick charts and the HTML dashboard now use **Geist** (Google Fonts, SIL OFL):
   titles and big numbers in SemiBold, the rest in Regular / Medium. Replaces IBM Plex Sans and Source

@@ -47,34 +47,34 @@
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
   /* Layout: header → filters → tile groups → two chart cards → funnel → status → table → notes */
   :root {
-    --bg: #f6f6f3; --panel: #ffffff; --line: #e3e2dd; --fg: #1c1c1a; --muted: #6a6964;
-    --ok: #1d7a4c; --bad: #b42318; --warn: #9a6700;
-    --grid: #ecebe6; --axis: #c8c7c1; --ref: #8c8b85; --series-muted: #bdbcb5; --skeleton: #ecebe6;
-    --s1: #2f6fd6; --s2: #d9822b; --s3: #7a5bd6; --s4: #1f9e89; --s5: #c94f7c; --s6: #8a9a2b; --s7: #4aa3c9; --s8: #a0522d;
-    --font-text: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --font-num: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #f8f9fa; --panel: #ffffff; --line: #dadce0; --fg: #202124; --muted: #5f6368;
+    --ok: #188038; --bad: #d93025; --warn: #b06000;
+    --grid: #e8eaed; --axis: #dadce0; --ref: #80868b; --series-muted: #c4c7cc; --skeleton: #e8eaed;
+    --s1: #3a76e0; --s2: #16a085; --s3: #a259d9; --s4: #ee6b1e; --s5: #cf3f6c; --s6: #2b9fc6; --s7: #9a8a12; --s8: #6d5cd6;
+    --font-text: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --font-num: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
     --fs-caption: 12px; --fs-body: 14px; --fs-heading: 16px; --fs-title: 28px;
     --g-xs: 4px; --g-sm: 8px; --g-md: 12px; --g-lg: 16px; --g-xl: 24px; --radius: 8px;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #181817; --panel: #222220; --line: #353532; --fg: #ecebe6; --muted: #a4a39d;
-      --ok: #5cc48e; --bad: #f4776b; --warn: #e3b252;
-      --grid: #2c2c2a; --axis: #4b4b47; --ref: #8c8b85; --series-muted: #5b5a55; --skeleton: #2c2c2a;
-      --s1: #6f9ff2; --s2: #f2a65e; --s3: #a68ef2; --s4: #4fcab3; --s5: #e883aa; --s6: #b6c75d; --s7: #80c7e8; --s8: #d48a64;
+      --bg: #171717; --panel: #1f1f1f; --line: #3c4043; --fg: #e8eaed; --muted: #9aa0a6;
+      --ok: #81c995; --bad: #f28b82; --warn: #fdd663;
+      --grid: #2d2e30; --axis: #3c4043; --ref: #80868b; --series-muted: #5f6368; --skeleton: #2d2e30;
+      --s1: #5a8ff0; --s2: #21a98d; --s3: #ad6fe5; --s4: #ec7631; --s5: #e2558f; --s6: #3ba7d4; --s7: #a99b25; --s8: #8a7ced;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #181817; --panel: #222220; --line: #353532; --fg: #ecebe6; --muted: #a4a39d;
-    --ok: #5cc48e; --bad: #f4776b; --warn: #e3b252;
-    --grid: #2c2c2a; --axis: #4b4b47; --ref: #8c8b85; --series-muted: #5b5a55; --skeleton: #2c2c2a;
-    --s1: #6f9ff2; --s2: #f2a65e; --s3: #a68ef2; --s4: #4fcab3; --s5: #e883aa; --s6: #b6c75d; --s7: #80c7e8; --s8: #d48a64;
+    --bg: #171717; --panel: #1f1f1f; --line: #3c4043; --fg: #e8eaed; --muted: #9aa0a6;
+    --ok: #81c995; --bad: #f28b82; --warn: #fdd663;
+    --grid: #2d2e30; --axis: #3c4043; --ref: #80868b; --series-muted: #5f6368; --skeleton: #2d2e30;
+    --s1: #5a8ff0; --s2: #21a98d; --s3: #ad6fe5; --s4: #ec7631; --s5: #e2558f; --s6: #3ba7d4; --s7: #a99b25; --s8: #8a7ced;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -83,7 +83,7 @@
   .gd { max-width: 1280px; margin: 0 auto; padding-block: var(--g-xl); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: var(--g-xl); }
   .gd-head { display: grid; gap: var(--g-sm); }
   .gd-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--g-md); }
-  .gd-title { margin: 0; font-family: var(--font-num); font-weight: 600; letter-spacing: -0.02em; font-size: 30px; text-wrap: balance; }
+  .gd-title { margin: 0; font-family: var(--font-num); font-weight: 500; letter-spacing: -0.01em; font-size: 30px; text-wrap: balance; }
   .gd-badge { font-size: var(--fs-caption); color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 2px 10px; }
   .gd-takeaway { margin: 0; color: var(--muted); max-width: 75ch; line-height: 1.55; }
   .gd-takeaway b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -101,7 +101,7 @@
   .gd-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--g-md); }
   .gd-tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--g-lg); display: grid; gap: var(--g-xs); align-content: start; min-width: 0; }
   .gd-tile-name { font-size: var(--fs-caption); color: var(--muted); }
-  .gd-tile-value { font-family: var(--font-num); font-weight: 600; letter-spacing: -0.02em; font-size: var(--fs-title); line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .gd-tile-value { font-family: var(--font-num); font-weight: 500; letter-spacing: -0.01em; font-size: var(--fs-title); line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .gd-chg { font-size: var(--fs-caption); color: var(--muted); font-variant-numeric: tabular-nums; }
   .is-good { color: var(--ok); } .is-bad { color: var(--bad); }
   .gd-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--g-md); }

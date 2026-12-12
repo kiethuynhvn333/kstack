@@ -13,10 +13,14 @@ are also called "kstack": if a search finds one without this folder, it is the w
 
 ## Fast path: "visualize this" (most requests; read this, then `references/quick-chart.md`)
 1. Get the script: from this folder, or `curl -sO https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/quick_chart.py`. It fetches its own fonts.
+   No internet in your sandbox (Gemini): use the attached / knowledge copy `quick_chart.py.txt`
+   (setup: `gemini/README.md`). Never draw with your own chart code instead.
 2. Pick the chart: **the one the user names** (line, column, combo, pie…), else the one for the
    question: `trend`, `compare`, `combo`, `pie`, `correlation`, `funnel`, `waterfall`, `contribution`.
 3. Write only the user's data as a JSON spec (format at the top of the script); title = the answer.
 4. Run `python3 quick_chart.py spec.json chart.png`, show the PNG, and say each `WARN` in plain words.
+   The last line must read `SCRIPT quick_chart v… intact`; `CHANGED` = your copy is not the real
+   script: get it again, exactly.
 
 Always:
 - **Never make up data to fit a chart.** If the data can't fill the chart asked for (a line needs

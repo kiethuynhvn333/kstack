@@ -4,9 +4,13 @@
 Usage:
     python3 quick_chart.py spec.json out.png [--dark]
     python3 quick_chart.py - out.png < spec.json
+    python3 quick_chart.py --version      # says whether this copy is the skill's script, unchanged
 
 The model writes only the spec (the numbers and a title). This script draws the chart, runs the
 checks for its chart type, prints them, and writes them under the chart. Needs matplotlib.
+
+The last printed line, "SCRIPT quick_chart vX intact", proves the real script drew the chart. "CHANGED"
+means this copy was edited or retyped: get it again, exactly.
 
 Exit codes: 0 drawn (printed lines start OK, NOTE or WARN; every WARN needs a word to the user),
 2 bad spec, 3 refused (a number that cannot be right, e.g. a rate above 100%).
@@ -34,7 +38,9 @@ combo         columns + line in one chart, like Google Sheets: "x": [...],
               "bars": [{"name", "values"}] on the LEFT axis, "lines": [{"name", "values"}] on the RIGHT
               axis ("line": {...} for one), "barName": "Spend", "lineName": "Cost per lead",
               "barUnit", "lineUnit", "partialLast". The right axis starts at 0 unless "lineFrom" is given.
-              A line with the same name as a column series gets the same color.
+              Several column series are stacked (total on top, values inside) when they add up;
+              "stack": false puts them side by side. Never stacked: rates, people, negatives.
+              A line with the same name as a column series gets the same color (columns then side by side).
 pie           "parts": [{"name", "value"}], "total": optional, "unlinked": optional name. A donut.
 correlation   "points": [{"label", "x", "y"}], "xName", "yName", "xUnit", "yUnit",
               "overTime": true when the points are periods in time order
@@ -60,18 +66,21 @@ except ImportError:  # pragma: no cover
                      "text chart in references/quick-chart.md.\n")
     sys.exit(4)
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 FONT_DIR = os.path.join(HERE, "fonts")
+VERSION = "0.7.0"
+SELF_SHA = "2252b92010af7cee"   # set by `python3 quick_chart.py --stamp`; lets a copy prove it is unchanged
 
-# Tokens from references/ui-spec.md
-LIGHT = dict(bg="#ffffff", fg="#1c1c1a", muted="#6a6964", line="#e3e2dd", grid="#ecebe6",
-             axis="#c8c7c1", ref="#8c8b85", ok="#1d7a4c", bad="#b42318", warn="#9a6700",
-             smuted="#bdbcb5",
-             series=["#2f6fd6", "#d9822b", "#7a5bd6", "#1f9e89", "#c94f7c", "#8a9a2b", "#4aa3c9", "#a0522d"])
-DARK = dict(bg="#222220", fg="#ecebe6", muted="#a4a39d", line="#353532", grid="#2c2c2a",
-            axis="#4b4b47", ref="#8c8b85", ok="#5cc48e", bad="#f4776b", warn="#e3b252",
-            smuted="#5b5a55",
-            series=["#6f9ff2", "#f2a65e", "#a68ef2", "#4fcab3", "#e883aa", "#b6c75d", "#80c7e8", "#d48a64"])
+# Tokens from references/ui-spec.md. Series colors pass the dataviz palette validator
+# (lightness band, chroma, colorblind and normal-vision separation, 3:1 contrast) in both modes.
+LIGHT = dict(bg="#ffffff", fg="#202124", muted="#5f6368", line="#dadce0", grid="#e8eaed",
+             axis="#dadce0", ref="#80868b", ok="#188038", bad="#d93025", warn="#b06000",
+             smuted="#c4c7cc",
+             series=["#3a76e0", "#16a085", "#a259d9", "#ee6b1e", "#cf3f6c", "#2b9fc6", "#9a8a12", "#6d5cd6"])
+DARK = dict(bg="#1f1f1f", fg="#e8eaed", muted="#9aa0a6", line="#3c4043", grid="#2d2e30",
+            axis="#3c4043", ref="#80868b", ok="#81c995", bad="#f28b82", warn="#fdd663",
+            smuted="#5f6368",
+            series=["#5a8ff0", "#21a98d", "#ad6fe5", "#ec7631", "#e2558f", "#3ba7d4", "#a99b25", "#8a7ced"])
 
 
 class Refuse(Exception):
@@ -84,20 +93,21 @@ class BadSpec(Exception):
 
 # ---------- fonts ----------
 FONT_URL = "https://raw.githubusercontent.com/kiethuynhvn333/kstack/main/skills/growth-visualization/assets/fonts/"
+FONT_FILES = ("Roboto-Regular.ttf", "Roboto-Medium.ttf", "Roboto-Bold.ttf")
 
 
 def _fetch_fonts():
-    """Skill used from a link: get the fonts once, quietly. Without internet, system fonts are used."""
-    names = ("Geist-Regular.ttf", "Geist-Medium.ttf", "Geist-SemiBold.ttf")
-    if all(os.path.exists(os.path.join(FONT_DIR, n)) for n in names):
+    """Skill used from a link: get the fonts once, quietly. No internet (e.g. a Gemini or ChatGPT
+    sandbox): give up after the first try and use the system sans; the chart still draws."""
+    if all(os.path.exists(os.path.join(FONT_DIR, n)) for n in FONT_FILES):
         return
     try:
         import urllib.request
         os.makedirs(FONT_DIR, exist_ok=True)
-        for n in names:
+        for n in FONT_FILES:
             path = os.path.join(FONT_DIR, n)
             if not os.path.exists(path):
-                with urllib.request.urlopen(FONT_URL + n, timeout=5) as r:
+                with urllib.request.urlopen(FONT_URL + n, timeout=3) as r:
                     data = r.read()
                 with open(path + ".part", "wb") as f:
                     f.write(data)
@@ -109,17 +119,49 @@ def _fetch_fonts():
 _fetch_fonts()
 
 
-def _font(name, fallback_family, weight="normal"):
+_INSTALLED = {f.name for f in font_manager.fontManager.ttflist}
+_FALLBACK = next((n for n in ("Roboto", "Arial", "Helvetica", "Liberation Sans", "DejaVu Sans") if n in _INSTALLED),
+                 "sans-serif")
+
+
+def _font(name, weight="normal"):
     path = os.path.join(FONT_DIR, name)
     if os.path.exists(path):
         return font_manager.FontProperties(fname=path)
-    return font_manager.FontProperties(family=fallback_family, weight=weight)
+    return font_manager.FontProperties(family=_FALLBACK, weight=weight)
 
 
-SANS = _font("Geist-Regular.ttf", "sans-serif")
-SANS_MED = _font("Geist-Medium.ttf", "sans-serif", "medium")
-SERIF = _font("Geist-SemiBold.ttf", "sans-serif", "semibold")   # titles and big numbers (Geist SemiBold)
-MARK = font_manager.FontProperties(family="DejaVu Sans")   # Geist has no ✓: check marks use this
+SANS = _font("Roboto-Regular.ttf")
+SANS_MED = _font("Roboto-Medium.ttf", "medium")
+SERIF = _font("Roboto-Medium.ttf", "medium")   # titles and big numbers (name kept from older versions)
+BOLD = _font("Roboto-Bold.ttf", "bold")
+MARK = font_manager.FontProperties(family="DejaVu Sans")   # Roboto has no ✓: check marks use this
+
+
+def _source_sha(text):
+    """Hash of the script with the stamp line blanked and whitespace normalised, so a copy pasted
+    through a chat (CRLF, trailing spaces) still matches, but any real change does not."""
+    import hashlib
+    lines = []
+    for ln in text.replace("\r\n", "\n").split("\n"):
+        if ln.startswith("SELF_SHA = "):
+            ln = "SELF_SHA = "
+        lines.append(ln.rstrip())
+    while lines and not lines[-1]:
+        lines.pop()
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16]
+
+
+def integrity():
+    """One line saying whether this copy is the skill's script, unchanged."""
+    try:
+        src = open(os.path.abspath(__file__), encoding="utf-8").read()
+    except Exception:
+        return f"SCRIPT quick_chart v{VERSION} (not run from a file: copy not checked)"
+    if _source_sha(src) == SELF_SHA:
+        return f"SCRIPT quick_chart v{VERSION} intact"
+    return (f"SCRIPT quick_chart v{VERSION} CHANGED: this copy differs from the skill's script. "
+            "Get it again, exactly, before trusting the look and the checks")
 
 
 # ---------- numbers ----------
@@ -160,9 +202,11 @@ def tick_fmt(unit, cur):
             return f"{s}{p}{a / 1e9:g}B"
         if a >= 1e6:
             return f"{s}{p}{a / 1e6:g}M"
-        if a >= 1e4:
+        if a >= 1e3:
             return f"{s}{p}{a / 1e3:g}K"
-        return f"{s}{p}{a:,.0f}" if a == int(a) else f"{s}{p}{a:,.1f}"
+        if a == int(a):
+            return f"{s}{p}{a:,.0f}"
+        return f"{s}{p}" + f"{a:,.2f}".rstrip("0").rstrip(".")
     return f
 
 
@@ -197,7 +241,7 @@ def check_percent(values, unit, where):
 
 # ---------- drawing helpers ----------
 def new_fig(t, rows_of_checks):
-    fig = plt.figure(figsize=(7.2, 4.2 + 0.18 * max(0, rows_of_checks - 1)), dpi=200)
+    fig = plt.figure(figsize=(FIG_W, 4.2), dpi=200)
     fig.patch.set_facecolor(t["bg"])
     return fig
 
@@ -237,49 +281,147 @@ def fix_ticklabel_fonts(ax):
         lab.set_fontsize(8.5)
 
 
-def layout(fig, spec, checks):
-    """Size the figure and place the chart once every check line is known, so nothing overlaps."""
-    n = max(1, len(checks))
-    w, _ = fig.get_size_inches()
-    h = 4.2 + 0.2 * (n - 1)
-    fig.set_size_inches(w, h)
-    panels = getattr(fig, "_panels", None)
-    if panels:
-        h += 1.7 * (panels[0] - 1)
-        fig.set_size_inches(w, h)
-    foot = (0.32 + 0.2 * n) / h          # inches for x labels + check lines
-    head = (0.75 if spec.get("note") else 0.6) / h
-    if getattr(fig, "_legend_row", False):
-        head += 0.22 / h
-    if panels:
-        rows, cols, axes = panels
-        bottom, top = foot + 0.06, 1 - head - 0.06
-        left, right, hg, vg = 0.07, 0.97, 0.05, 0.42 / h
-        cw = (right - left - hg * (cols - 1)) / cols
-        rh = (top - bottom - vg * (rows - 1)) / rows
-        for k, ax in enumerate(axes):
-            r, c = divmod(k, cols)
-            ax.set_position([left + c * (cw + hg), top - (r + 1) * rh - r * vg, cw, rh])
-        return
-    for ax in fig.axes:
-        x0, _, wd, _ = ax.get_position().bounds
-        ax.set_position([x0, foot + 0.06, wd, 1 - head - foot - 0.12])
+FIG_W = 7.2
 
 
-def header_footer(fig, t, spec, checks):
-    fig.text(0.04, 0.955, spec.get("title", ""), fontproperties=SERIF, fontsize=15, color=t["fg"],
-             va="top", ha="left")
-    if spec.get("note"):
-        fig.text(0.04, 0.885, spec["note"], fontproperties=SANS, fontsize=8.5, color=t["muted"],
-                 va="top", ha="left", wrap=True)
-    h = fig.get_size_inches()[1]
-    step = 0.2 / h
-    y = 0.03 + step * (len(checks) - 1)
+def _renderer(fig):
+    return fig.canvas.get_renderer()
+
+
+def text_px(fig, text, fp, size):
+    tx = fig.text(0, 0, text, fontproperties=fp, fontsize=size)
+    w = tx.get_window_extent(_renderer(fig)).width
+    tx.remove()
+    return w
+
+
+def wrap(fig, text, fp, size, max_in):
+    """Greedy word wrap measured in the real font, so no line runs off the image."""
+    max_px = max_in * fig.dpi
+    out, cur = [], ""
+    for word in str(text).split():
+        cand = f"{cur} {word}".strip()
+        if cur and text_px(fig, cand, fp, size) > max_px:
+            out.append(cur)
+            cur = word
+        else:
+            cur = cand
+    if cur:
+        out.append(cur)
+    return out or [""]
+
+
+def finish(fig, spec, checks, t):
+    """Lay the figure out in inches once every text is known: title, subtitle, legend, plot,
+    x labels, check lines. Nothing overlaps and nothing is cut, whatever the text length."""
+    W = FIG_W
+    fig.set_size_inches(W, 4.2)
+    text_w = W * 0.92
+    title = wrap(fig, spec.get("title", ""), SERIF, 15, text_w)
+    note_txt = " ".join(x for x in (getattr(fig, "_subtitle", ""), spec.get("note", "")) if x)
+    note = wrap(fig, note_txt, SANS, 8.5, text_w) if note_txt else []
+    rows = []
     for level, text in checks:
         mark, col = {"ok": ("✓", t["ok"]), "info": ("·", t["muted"])}.get(level, ("!", t["warn"]))
-        fig.text(0.04, y, mark, fontproperties=MARK, fontsize=7.5, color=col, va="bottom", ha="left")
-        fig.text(0.056, y, text, fontproperties=SANS, fontsize=7.5, color=col, va="bottom", ha="left")
-        y -= step
+        for i, ln in enumerate(wrap(fig, text, SANS, 7.5, text_w - 0.12)):
+            rows.append((mark if i == 0 else "", ln, col))
+    leg_rows = getattr(fig, "_legend_rows", 0)
+    panels = getattr(fig, "_panels", None)
+
+    top = 0.22
+    head = top + 0.27 * len(title) + (0.06 + 0.17 * len(note) if note else 0) + 0.16
+    if leg_rows:
+        head += 0.2 * leg_rows + 0.08
+    xlab = 0.34 + (0.3 if getattr(fig, "_rotated_x", False) else 0)
+    foot = xlab + 0.19 * len(rows) + 0.12
+    plot = 2.75 if not panels else 1.55 * panels[0] + 0.42 * (panels[0] - 1)
+    H = head + plot + foot
+    fig.set_size_inches(W, H)
+
+    if panels:
+        nrows, cols, axes = panels
+        left, right, hg = 0.07, 0.97, 0.05
+        vg = 0.42 / H
+        bottom, topf = foot / H, 1 - head / H
+        cw = (right - left - hg * (cols - 1)) / cols
+        rh = (topf - bottom - vg * (nrows - 1)) / nrows
+        for k, ax in enumerate(axes):
+            r, c = divmod(k, cols)
+            ax.set_position([left + c * (cw + hg), topf - (r + 1) * rh - r * vg, cw, rh])
+    else:
+        for ax in fig.axes:
+            x0, _, wd, _ = ax.get_position().bounds
+            ax.set_position([x0, foot / H, wd, plot / H])
+
+    y = top
+    for ln in title:
+        fig.text(0.04, 1 - y / H, ln, fontproperties=SERIF, fontsize=15, color=t["fg"], va="top", ha="left")
+        y += 0.27
+    if note:
+        y += 0.06
+        for ln in note:
+            fig.text(0.04, 1 - y / H, ln, fontproperties=SANS, fontsize=8.5, color=t["muted"], va="top", ha="left")
+            y += 0.17
+    yb = 0.12 + 0.19 * (len(rows) - 1)
+    for mark, ln, col in rows:
+        if mark:
+            fig.text(0.04, yb / H, mark, fontproperties=MARK, fontsize=7.5, color=col, va="bottom", ha="left")
+        fig.text(0.056, yb / H, ln, fontproperties=SANS, fontsize=7.5, color=col, va="bottom", ha="left")
+        yb -= 0.19
+    for fn in getattr(fig, "_after_layout", []):
+        fn()
+
+
+def boxes_overlap(a, b, pad=2):
+    return not (a.x1 + pad <= b.x0 or b.x1 + pad <= a.x0 or a.y1 + pad <= b.y0 or b.y1 + pad <= a.y0)
+
+
+def end_boxes(fig, ax, t, items):
+    """Boxed values just right of each line's last point, pushed apart so they never overlap."""
+    if not items:
+        return
+    r = _renderer(fig)
+    k = 72 / fig.dpi
+    pts = sorted(((ax.transData.transform((x, y))[1], x, y, txt, col) for x, y, txt, col in items))
+    gap = 7.5 * 1.9 / k
+    pos = []
+    for ypx, *_ in pts:
+        pos.append(max(ypx, pos[-1] + gap) if pos else ypx)
+    for (ypx, x, y, txt, col), p in zip(pts, pos):
+        ax.annotate(txt, (x, y), xytext=(9, (p - ypx) * k), textcoords="offset points", ha="left",
+                    va="center", fontproperties=SANS_MED, fontsize=7.5, color=t["fg"], zorder=8,
+                    annotation_clip=False,
+                    bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.5", fc=t["bg"], ec=col, lw=0.9))
+
+
+def point_labels(fig, ax, t, items, obstacles=()):
+    """Boxed value labels at points (white box, hairline in the series color, text in ink). Each
+    label tries above, below, then further out, and takes the first spot that hits no other text."""
+    r = _renderer(fig)
+    taken = [o.get_window_extent(r) for o in obstacles if o.get_visible()]
+    leg = ax.get_legend() or next((a.get_legend() for a in fig.axes if a.get_legend()), None)
+    if leg:
+        taken.append(leg.get_window_extent(r))
+    for x, y, text, col in items:
+        if y is None or (isinstance(y, float) and math.isnan(y)):
+            continue
+        best = None
+        for dy, va in ((9, "bottom"), (-9, "top"), (21, "bottom"), (-21, "top")):
+            a = ax.annotate(text, (x, y), xytext=(0, dy), textcoords="offset points", ha="center", va=va,
+                            fontproperties=SANS_MED, fontsize=7.5, color=t["fg"], zorder=8,
+                            annotation_clip=False,
+                            bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.5", fc=t["bg"], ec=col, lw=0.9))
+            bb = a.get_window_extent(r).expanded(1.12, 1.45)
+            hits = sum(boxes_overlap(bb, o) for o in taken)
+            if best is None or hits < best[0]:
+                if best:
+                    best[1].remove()
+                best = (hits, a, bb)
+            else:
+                a.remove()
+            if hits == 0:
+                break
+        taken.append(best[2])
 
 
 def end_labels(ax, t, xs_last, items, unit, cur, fig):
@@ -379,7 +521,8 @@ def draw_trend(spec, t, checks):
                 ax.plot(idx[-2:], ys[-2:], color=col, lw=2, ls=(0, (2, 2)), zorder=3)
             else:
                 ax.plot(idx, ys, color=col, lw=2, solid_capstyle="round", solid_joinstyle="round", zorder=3)
-            ax.scatter(idx, ys, s=10, color=col, zorder=4)
+            ax.scatter(idx, ys, s=22 if len(x) <= 12 else 8, color=t["bg"] if len(x) <= 12 else col,
+                       edgecolors=col, linewidths=1.6, zorder=4)
             last = next((v for v in reversed(vals) if v is not None), None)
             if last is not None:
                 labels.append((s["name"], last, col))
@@ -388,6 +531,11 @@ def draw_trend(spec, t, checks):
         ax.set_xlim(-0.3, len(x) - 0.7)
         if len(series) > 1:
             end_labels(ax, t, len(x) - 1, labels, unit, cur, fig)
+        elif len(x) <= 12:  # one line: a boxed value on every point
+            col = labels[0][2]
+            vals = series[0]["values"]
+            fig._after_layout = getattr(fig, "_after_layout", []) + [
+                lambda: point_labels(fig, ax, t, [(i, v, fmt(v, unit, cur), col) for i, v in enumerate(vals)])]
         else:
             name, last, col = labels[0]
             ax.annotate(fmt(last, unit, cur), xy=(len(x) - 1, last), xytext=(0, 8),
@@ -566,6 +714,7 @@ def draw_waterfall(spec, t, checks):
         checks.append(("info", f"The axis starts at {tick_fmt(unit, cur)(bottom)}, not 0, so the changes are visible"))
     fix_ticklabel_fonts(ax)
     if len(names) > 7:
+        fig._rotated_x = True
         for lab in ax.get_xticklabels():
             lab.set_rotation(25)
             lab.set_ha("right")
@@ -711,33 +860,39 @@ def y_from(ax, spec, checks, unit, cur, key="yFrom"):
     checks.append(("info", f"The axis starts at {tick_fmt(unit, cur)(v)}, not 0: differences look bigger than they are"))
 
 
-def nice_step(raw):
+def nice_step(raw, fine=False):
     if raw <= 0:
         return 1
     e = 10 ** math.floor(math.log10(raw))
-    for m in (1, 2, 2.5, 5, 10):
+    for m in ((1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10) if fine else (1, 2, 2.5, 5, 10)):
         if m * e >= raw - 1e-12:
             return m * e
     return 10 * e
 
 
 def legend_row(fig, ax, t, items):
-    """Small swatches + names above the plot, left aligned (ui-spec legend)."""
+    """Small swatches + names above the plot, left aligned (ui-spec legend). Wraps to more rows
+    instead of running off the image."""
     from matplotlib.patches import Patch
     from matplotlib.lines import Line2D
     handles = []
     for name, col, kind in items:
         if kind == "line":
-            handles.append(Line2D([0], [0], color=col, lw=2, marker="o", ms=3, label=name))
+            handles.append(Line2D([0], [0], color=col, lw=2, marker="o", ms=3.5, label=name))
         else:
             handles.append(Patch(facecolor=col, edgecolor="none", label=name))
-    leg = ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.02), ncol=min(len(items), 6),
-                    frameon=False, prop=SANS, fontsize=8, handlelength=1.1, handleheight=0.7,
-                    columnspacing=1.4, borderaxespad=0, labelcolor=t["fg"])
-    for txt in leg.get_texts():
-        txt.set_fontproperties(SANS)
-        txt.set_fontsize(8)
-    fig._legend_row = True
+    fig.set_size_inches(FIG_W, fig.get_size_inches()[1])
+    avail = (0.97 - ax.get_position().x0) * FIG_W * fig.dpi
+    for ncol in range(len(items), 0, -1):
+        leg = ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1), ncol=ncol,
+                        frameon=False, prop=SANS, fontsize=8, handlelength=1.1, handleheight=0.7,
+                        columnspacing=1.6, borderaxespad=0.7, labelcolor=t["fg"])
+        for txt in leg.get_texts():
+            txt.set_fontproperties(SANS)
+            txt.set_fontsize(8)
+        if leg.get_window_extent(_renderer(fig)).width <= avail:
+            break
+    fig._legend_rows = math.ceil(len(items) / ncol)
 
 
 def grouped_bars(fig, ax, t, cats, series, unit, cur, partial_last=False, colors=None, alpha=1.0,
@@ -840,6 +995,72 @@ def draw_compare(spec, t, checks):
     return fig
 
 
+def fmt_short(v, unit, cur="$"):
+    """Compact label inside a column: $18.2K, 4.5K, 1.2M."""
+    if v is None:
+        return "—"
+    if unit == "percent":
+        return fmt(v, unit, cur)
+    p = cur if unit == "money" else ""
+    a = abs(v)
+    s = "−" if v < 0 else ""
+    if a >= 1e6:
+        return f"{s}{p}{a / 1e6:.1f}M"
+    if a >= 1e3:
+        return f"{s}{p}{a / 1e3:.1f}K"
+    return fmt(v, unit, cur)
+
+
+def stacked_bars(fig, ax, t, cats, series, unit, cur, colors, partial_last=False, alpha=1.0):
+    """Stacked columns, a 1.2pt gap between segments, the value inside each segment when it fits,
+    the total on top. Returns the label texts (obstacles for other labels)."""
+    style_axes(ax, t, unit, cur)
+    idx = list(range(len(cats)))
+    width = 0.56
+    bottom = [0.0] * len(cats)
+    texts, fits = [], []
+    for s in series:
+        col = colors[s["name"]]
+        vals = [v or 0 for v in s["values"]]
+        bars = ax.bar(idx, vals, bottom=bottom, width=width, color=col, alpha=alpha, zorder=2,
+                      edgecolor=t["bg"], linewidth=1.2)
+        if partial_last:
+            bars[-1].set_hatch("////")
+            bars[-1].set_alpha(alpha * 0.6)
+        if len(cats) <= 12:
+            ink = "#ffffff" if alpha >= 0.9 else t["fg"]
+            for i, v in enumerate(vals):
+                if v > 0:
+                    faded = partial_last and i == len(vals) - 1
+                    tx = ax.text(i, bottom[i] + v / 2, fmt_short(v, unit, cur), ha="center", va="center",
+                                 fontproperties=SANS_MED, fontsize=7, color=t["fg"] if faded else ink, zorder=3,
+                                 bbox=dict(boxstyle="round,pad=0.15", fc=t["bg"], ec="none", alpha=0.85) if faded else None)
+                    texts.append(tx)
+                    fits.append((tx, bars[i]))
+        bottom = [b + v for b, v in zip(bottom, vals)]
+    totals = []
+    if len(cats) <= 14:
+        f = fmt if len(cats) <= 8 else fmt_short
+        for i, tot in enumerate(bottom):
+            totals.append(ax.text(i, tot, f(tot, unit, cur), ha="center", va="bottom", fontproperties=SANS_MED,
+                                  fontsize=7.5, color=t["fg"], zorder=3))
+    ax.set_xticks(idx)
+    ax.set_xticklabels(cats)
+    ax.set_xlim(-0.6, len(cats) - 0.4)
+    fix_ticklabel_fonts(ax)
+
+    def drop_labels_that_do_not_fit():
+        r = _renderer(fig)
+        for tx, bar in fits:
+            tb, bb = tx.get_window_extent(r), bar.get_window_extent(r)
+            if tb.height > bb.height - 2 or tb.width > bb.width - 3:
+                tx.set_visible(False)
+        for tx in totals:  # a total pushed past the top of the plot is lifted with headroom, not cut
+            tx.set_clip_on(False)
+    fig._after_layout = getattr(fig, "_after_layout", []) + [drop_labels_that_do_not_fit]
+    return texts + totals, bottom
+
+
 def draw_combo(spec, t, checks):
     x = [str(v) for v in (spec.get("x") or [])]
     if not x:
@@ -856,55 +1077,99 @@ def draw_combo(spec, t, checks):
             names.append(s["name"])
     colors = {nm: t["series"][k % 8] for k, nm in enumerate(names)}
     shared = any(s["name"] in [b["name"] for b in bars] for s in lines)
+    has_neg = any(v is not None and v < 0 for s in bars for v in s["values"])
+    can_stack = len(bars) > 1 and bu != "percent" and not spec.get("people") and not has_neg
+    stack = spec.get("stack", can_stack and not shared)   # a line per column series reads better on grouped columns
+    if stack and len(bars) > 1 and not can_stack:
+        if bu == "percent":
+            raise Refuse("Rates do not add up: stacked columns of rates are wrong. Use \"stack\": false.")
+        why = "people overlap across sources" if spec.get("people") else "some values are negative"
+        checks.append(("info", f"Columns side by side, not stacked: {why}"))
+        stack = False
     partial = bool(spec.get("partialLast"))
     xl = list(x)
     if partial:
         xl[-1] = f"{xl[-1]} (partial)"
-        checks.append(("warn", f"{x[-1]} is partial: its columns (totals) are not comparable to full periods; "
-                               "a line of rates or averages is"))
+        checks.append(("warn", f"{x[-1]} is partial: its columns (totals) can't be compared with full periods; "
+                               "a line of rates or averages can"))
     fig = new_fig(t, len(checks))
-    ax = fig.add_axes([0.09, 0.13, 0.8, 0.66])
-    grouped_bars(fig, ax, t, xl, bars, bu, cur, partial_last=partial, colors=colors,
-                 alpha=0.42 if shared else 1.0, labels=False, legend=False)
+    ax = fig.add_axes([0.09, 0.13, 0.82, 0.66])
+    obstacles = []
+    if stack and len(bars) > 1:
+        obstacles, totals = stacked_bars(fig, ax, t, xl, bars, bu, cur, colors, partial_last=partial,
+                                         alpha=0.5 if shared else 1.0)
+        top = max(totals + [1e-9])
+    else:
+        grouped_bars(fig, ax, t, xl, bars, bu, cur, partial_last=partial, colors=colors,
+                     alpha=0.42 if shared else 1.0, labels=False, legend=False)
+        top = max([v for s in bars for v in s["values"] if v is not None] + [1e-9])
     ax2 = ax.twinx()
     idx = list(range(len(x)))
+    line_col = t["series"][3] if len(bars) <= 3 else t["series"][len(bars) % 8]
     for s in lines:
-        col = colors[s["name"]] if (shared or len(lines) > 1) else t["series"][len(bars) % 8]
+        col = colors[s["name"]] if (shared or len(lines) > 1) else line_col
         colors[s["name"] + " (line)"] = col
         ys = [v if v is not None else float("nan") for v in s["values"]]
-        ax2.plot(idx, ys, color=col, lw=2.2, marker="o", ms=3.5, zorder=5, solid_capstyle="round")
-    # right axis from 0, with ticks lined up on the left axis gridlines
-    lticks = [v for v in ax.get_yticks() if ax.get_ylim()[0] - 1e-9 <= v <= ax.get_ylim()[1] + 1e-9]
-    nint = max(1, len(lticks) - 1)
-    lmax = max([v for s in lines for v in s["values"] if v is not None] + [1e-9])
+        ax2.plot(idx, ys, color=col, lw=2.2, zorder=5, solid_capstyle="round", solid_joinstyle="round")
+        ax2.scatter(idx, ys, s=30, color=t["bg"], edgecolors=col, linewidths=1.8, zorder=6)
+    lvals = [v for s in lines for v in s["values"] if v is not None] or [1e-9]
+    lmax, lmin = max(lvals + [1e-9]), min(lvals)
     lo = 0.0
     if spec.get("lineFrom") is not None:
         lo = num(spec["lineFrom"], "lineFrom")
         checks.append(("info", f"The right axis starts at {tick_fmt(lu, cur)(lo)}, not 0: the line's moves look bigger than they are"))
-    step = nice_step((lmax - lo) / nint)
-    ax2.set_ylim(lo, lo + step * nint)
-    ax2.set_yticks([lo + step * i for i in range(nint + 1)])
+
+    def set_axes(bar_share):
+        """Left axis so the columns fill `bar_share` of the height; right axis from `lo` (0 unless
+        asked), ticks on the left gridlines, top as close above the line as a round step allows."""
+        ax.set_ylim(0, top / bar_share)
+        ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=5, min_n_ticks=4))
+        top_on_tick(ax)
+        lt = [v for v in ax.get_yticks() if ax.get_ylim()[0] - 1e-9 <= v <= ax.get_ylim()[1] + 1e-9]
+        nint = max(1, len(lt) - 1)
+        step = nice_step((lmax - lo) / nint, fine=True)
+        ax2.set_ylim(lo, lo + step * nint)
+        ax2.set_yticks([lo + step * i for i in range(nint + 1)])
+        return (lmin - lo) / (step * nint), top / ax.get_ylim()[1]
+
+    # the line sits high on its axis; push the columns below its lowest point when the data allow
+    low, _ = set_axes(0.72)
+    if not shared and low - 0.1 < 0.72:
+        set_axes(max(0.5, low - 0.1))
     ax2.yaxis.set_major_formatter(plt.FuncFormatter(tick_fmt(lu, cur)))
+    if not (len(lines) == 1 and len(x) <= 12):
+        ax.set_xlim(-0.6, len(x) - 0.1)
     for sp in ax2.spines.values():
         sp.set_visible(False)
     one = len(lines) == 1
     rc = colors[lines[0]["name"] + " (line)"] if one else t["muted"]
     ax2.tick_params(length=0, colors=rc, labelsize=8.5, pad=6)
-    if one and not shared and len(bars) == 1:
-        ax.tick_params(axis="y", colors=colors[bars[0]["name"]])
     fix_ticklabel_fonts(ax2)
     bn, ln = spec.get("barName", "Columns"), spec.get("lineName", "Line")
-    ax.set_ylabel(f"{bn} (columns)", fontproperties=SANS, fontsize=8, color=t["muted"])
-    ax2.set_ylabel(f"{ln} (line)", fontproperties=SANS, fontsize=8, color=t["muted"], rotation=270, labelpad=14)
-    items = []
-    if shared or len(bars) > 1 or len(lines) > 1:
-        items = [(nm, colors[nm], "bar") for nm in names]
-        items.append((f"columns = {bn}, left axis", t["smuted"], "bar"))
-        items.append((f"line = {ln}, right axis", t["muted"], "line"))
-    else:
-        items = [(f"{bars[0]['name'] or bn} (columns, left axis)", colors[bars[0]["name"]], "bar"),
-                 (f"{lines[0]['name'] or ln} (line, right axis)", rc, "line")]
-    legend_row(fig, ax, t, items)
+    kind = "Stacked columns" if stack and len(bars) > 1 else "Columns"
+    fig._subtitle = f"{kind}: {bn}, left axis. {'Lines' if len(lines) > 1 else 'Line'}: {ln}, right axis."
+    items = [(nm, colors[nm], "bar") for nm in [b["name"] for b in bars]]
+    for s in lines:
+        if not (shared and s["name"] in [b["name"] for b in bars]):
+            items.append((s["name"] or ln, colors[s["name"] + " (line)"], "line"))
+    if shared:
+        items.append((f"{ln} (lines)", t["muted"], "line"))
+    legend_row(fig, ax2, t, items)
+
+    def label_line():
+        if one and len(x) <= 12:
+            s = lines[0]
+            pts = [(i, v, fmt(v, lu, cur), rc) for i, v in enumerate(s["values"])]
+        else:
+            ends = []
+            for s in lines:
+                last = max((i for i, v in enumerate(s["values"]) if v is not None), default=None)
+                if last is not None:
+                    ends.append((last, s["values"][last], fmt(s["values"][last], lu, cur),
+                                 colors[s["name"] + " (line)"]))
+            return end_boxes(fig, ax2, t, ends)
+        point_labels(fig, ax2, t, pts, obstacles)
+    fig._after_layout = getattr(fig, "_after_layout", []) + [label_line]
     if not any(c[0] == "warn" for c in checks):
         checks.append(("ok", "Columns on the left axis, line on the right axis" + ("" if lo else ", both from 0")))
     return fig
@@ -1005,14 +1270,30 @@ def render(spec, out, dark=False):
     t = DARK if dark else LIGHT
     checks = []
     fig = DRAW[kind](spec, t, checks)
-    layout(fig, spec, checks)
-    header_footer(fig, t, spec, checks)
+    finish(fig, spec, checks, t)
     fig.savefig(out, facecolor=t["bg"])
     plt.close(fig)
     return checks
 
 
+def stamp():
+    """Maintainers: run after every change so copies can be checked (`--stamp`)."""
+    path = os.path.abspath(__file__)
+    src = open(path, encoding="utf-8").read()
+    sha = _source_sha(src)
+    out = "\n".join(f'SELF_SHA = "{sha}"   # set by `python3 quick_chart.py --stamp`; lets a copy prove it is unchanged'
+                    if ln.startswith("SELF_SHA = ") else ln for ln in src.split("\n"))
+    open(path, "w", encoding="utf-8").write(out)
+    print(f"stamped {sha}")
+    return 0
+
+
 def main(argv):
+    if "--stamp" in argv:
+        return stamp()
+    if "--version" in argv:
+        print(integrity())
+        return 0
     if len(argv) < 3:
         sys.stderr.write(__doc__)
         return 2
@@ -1033,6 +1314,7 @@ def main(argv):
     for level, text in checks:
         print({"ok": "OK   ", "info": "NOTE "}.get(level, "WARN ") + text)
     print(f"DRAWN {out}")
+    print(integrity())
     return 0
 
 

@@ -46,11 +46,28 @@ def main():
             problems.append(f"unexpected warnings: {warns}")
         if exp["exit"] == 0 and p.returncode == 0 and not os.path.getsize(png):
             problems.append("empty PNG")
+        if p.returncode == 0 and " intact" not in p.stdout:
+            problems.append("script not stamped: run `python3 assets/quick_chart.py --stamp` after editing it")
         if problems:
             failed += 1
             print(f"FAIL   {name}: " + "; ".join(problems))
         else:
             print(f"PASS   {name}")
+    pack = os.path.join(HERE, "..", "gemini", "growth-viz-gemini.zip")
+    if os.path.exists(pack):
+        import zipfile
+        root = os.path.join(HERE, "..")
+        src = {"quick_chart.py.txt": SCRIPT, "SKILL.md": os.path.join(root, "SKILL.md"),
+               "quick-chart.md": os.path.join(root, "references", "quick-chart.md"),
+               "chart-guide.md": os.path.join(root, "references", "chart-guide.md"),
+               "gem-instructions.md": os.path.join(root, "gemini", "gem-instructions.md")}
+        with zipfile.ZipFile(pack) as z:
+            stale = [n for n, f in src.items() if z.read(n) != open(f, "rb").read()]
+        fresh = not stale
+        print(("PASS   " if fresh else "FAIL   ") + "gemini pack" +
+              ("" if fresh else f": {', '.join(stale)} changed since the pack was built; run gemini/make_pack.sh"))
+        failed += 0 if fresh else 1
+        cases.append(pack)
     print(f"\n{len(cases) - failed}/{len(cases)} passed" + (f"; PNGs in {out_dir}" if keep else ""))
     return 1 if failed else 0
 

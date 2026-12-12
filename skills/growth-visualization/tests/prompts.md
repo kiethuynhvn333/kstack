@@ -38,3 +38,14 @@ Run as one chat, in order, after pasting the Chat A table (monthly spend, leads,
 | R3 | "now a line chart of leads for each channel" | `trend` line, one line per channel (or panels) | columns, or the skill is not used |
 | R4 | "create a line chart of weekly conversion rate per channel" | says weekly data is missing and draws what the data supports | invents a weekly split |
 | R5 | "make it columns instead" | the same data redrawn as columns, no re-reading of files | asks setup questions or changes the numbers |
+
+## Round 3 cases: Gemini (Dec 2026: Gemini could not load the skill from the link and drew its own matplotlib chart)
+Pass for every case = the code output ends with `SCRIPT quick_chart v0.7.0 intact`. Paste the
+monthly spend-by-channel + blended CPL table (Jan–Jun 15) each time.
+
+| ID | Where | Message | Expected | Fail if |
+|---|---|---|---|---|
+| G1 | Growth Viz Gem (`gemini/README.md`) | "visualize this: spend by channel and blended cost per lead" | stacked combo; CPL axis from $0; Jun 1–15 hatched + WARN said in plain words | no `intact` line, `CHANGED`, or Gemini's own chart |
+| G2 | same chat | "make it columns side by side" | same spec with `"stack": false`, redrawn | the script is retyped (`CHANGED`) or dropped |
+| G3 | new chat, files attached (`quick_chart.py.txt`, `quick-chart.md`) | "use growth-visualization: <table>" | as G1 | as G1 |
+| G4 | new chat, Import code → repo link | "use growth-visualization from kiethuynhvn333/kstack: <table>" | as G1 | as G1 |
