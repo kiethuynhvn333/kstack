@@ -17,8 +17,9 @@ misled: its cost-per-lead axis started at $3.25, labels collided, and the half m
 - **Proof the real script drew the chart.** Every run ends with `SCRIPT quick_chart v0.7.0 intact`,
   or `CHANGED` when a copy was shortened or retyped (CRLF and trailing spaces still count as intact).
   `--version` prints the same; `--stamp` updates the stamp after an edit; the tests fail if it is stale.
-- **Gemini.** `gemini/`: Gem instructions, a zip of the knowledge files (`quick_chart.py.txt`, the
-  quick-chart and chart guides, `SKILL.md`) and setup steps. Not yet tested in Gemini: cases G1–G4.
+- **Gemini.** `gemini/growth-visualization-skill.zip` uploads as a Gemini Skill (Customize → Skills →
+  Upload; Agent Skills format, script and fonts included, runs offline). Fallback: Gem instructions, a zip of the knowledge files (`quick_chart.py.txt`, the
+  quick-chart and chart guides, `SKILL.md`) and setup steps. Not yet tested in Gemini: cases G0–G4.
   Offline, the script skips the font download after one try and uses the system sans quietly.
 - Tests: 23 chart cases + a check that the Gemini pack matches the source files (24/24 pass).
 
