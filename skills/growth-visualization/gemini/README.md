@@ -5,12 +5,14 @@ can't download `quick_chart.py`. Without the script it draws its own chart and s
 (partial months, axes from 0, rates above 100%). Give Gemini the skill once, as a file.
 
 ## Route 1 (best): upload as a Gemini Skill
-1. Download `growth-visualization-skill.zip` from this folder. Don't unzip it.
-2. In Gemini: **Customize → Skills → Create → Upload**, and pick the zip.
+1. Download `growth-visualization-skill.zip` from this folder and **unzip it** (double-click).
+2. In Gemini: **Customize → Skills → Create → Upload**, click **folder**, and pick the unzipped
+   folder (the one with `SKILL.md` directly inside).
 3. In any chat: paste your numbers and say "use growth-visualization to visualize this".
 
-The zip is the skill in the Agent Skills format: `SKILL.md` at the top, `references/` and `assets/`
-(the chart script and the Roboto fonts) next to it. Built by `make_pack.sh`.
+Gemini accepts only PDF, CSV, PY, TXT and MD files, so this build has no font files (charts use
+Gemini's system sans; colors, layout, labels and checks are the same) and the dashboard page is
+`assets/dashboard-template.html.txt`. `make_pack.sh` refuses to build with any other file type.
 
 ## Route 2 (fallback): a Gem
 Use this if the Skill upload fails or the skill does not run its script.
