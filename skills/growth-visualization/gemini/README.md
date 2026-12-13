@@ -10,6 +10,8 @@ can't download `quick_chart.py`. Without the script it draws its own chart and s
    folder (the one with `SKILL.md` directly inside).
 3. In any chat: paste your numbers and say "use growth-visualization to visualize this".
 
+Gemini app skills can't run bundled scripts, so the chart script is `assets/quick_chart.py.txt`:
+Gemini copies its text into its own Python tool and runs it (the `intact` line proves the copy is exact).
 Gemini accepts only PDF, CSV, PY, TXT and MD files, so this build has no font files (charts use
 Gemini's system sans; colors, layout, labels and checks are the same) and the dashboard page is
 `assets/dashboard-template.html.txt`. `make_pack.sh` refuses to build with any other file type.

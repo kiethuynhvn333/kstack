@@ -66,7 +66,7 @@ def main():
         skill_zip = os.path.join(root, "gemini", "growth-visualization-skill.zip")
         with zipfile.ZipFile(skill_zip) as z:
             names = set(z.namelist())
-            for n, f in {"SKILL.md": os.path.join(root, "SKILL.md"), "assets/quick_chart.py": SCRIPT}.items():
+            for n, f in {"SKILL.md": os.path.join(root, "SKILL.md"), "assets/quick_chart.py.txt": SCRIPT}.items():
                 if n not in names or z.read(n) != open(f, "rb").read():
                     stale.append("skill zip " + n)
         fresh = not stale
