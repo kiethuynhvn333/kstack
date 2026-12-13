@@ -63,6 +63,12 @@ def main():
                "gem-instructions.md": os.path.join(root, "gemini", "gem-instructions.md")}
         with zipfile.ZipFile(pack) as z:
             stale = [n for n, f in src.items() if z.read(n) != open(f, "rb").read()]
+        skill_zip = os.path.join(root, "gemini", "growth-visualization-skill.zip")
+        with zipfile.ZipFile(skill_zip) as z:
+            names = set(z.namelist())
+            for n, f in {"SKILL.md": os.path.join(root, "SKILL.md"), "assets/quick_chart.py": SCRIPT}.items():
+                if n not in names or z.read(n) != open(f, "rb").read():
+                    stale.append("skill zip " + n)
         fresh = not stale
         print(("PASS   " if fresh else "FAIL   ") + "gemini pack" +
               ("" if fresh else f": {', '.join(stale)} changed since the pack was built; run gemini/make_pack.sh"))

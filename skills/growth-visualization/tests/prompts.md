@@ -45,6 +45,7 @@ monthly spend-by-channel + blended CPL table (Jan–Jun 15) each time.
 
 | ID | Where | Message | Expected | Fail if |
 |---|---|---|---|---|
+| G0 | Gemini Skill (uploaded `growth-visualization-skill.zip`) | "use growth-visualization to visualize this: spend by channel and blended cost per lead" | as G1 | as G1 |
 | G1 | Growth Viz Gem (`gemini/README.md`) | "visualize this: spend by channel and blended cost per lead" | stacked combo; CPL axis from $0; Jun 1–15 hatched + WARN said in plain words | no `intact` line, `CHANGED`, or Gemini's own chart |
 | G2 | same chat | "make it columns side by side" | same spec with `"stack": false`, redrawn | the script is retyped (`CHANGED`) or dropped |
 | G3 | new chat, files attached (`quick_chart.py.txt`, `quick-chart.md`) | "use growth-visualization: <table>" | as G1 | as G1 |
