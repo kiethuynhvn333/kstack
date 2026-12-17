@@ -82,6 +82,7 @@ test -z "$dups" || fail "Duplicate IDs: $dups— relabel the newer copy with scr
 # 5. Every skill loads its rules/ file(s) as Step 0 — a table in AGENTS.md alone is not a trigger
 for f in skills/*/SKILL.md; do
   test -f "$f" || continue
+  case "$f" in skills/concise/*) continue ;; esac  # standalone skill: ships as a zip, must not need repo files
   step0="$(grep -A1 'Step 0 — read first' "$f" || true)"
   test -n "$step0" || fail "Skill missing its Step 0 rules/ line: $f"
   for r in $(printf '%s\n' "$step0" | grep -oE 'rules/[a-z-]+\.md'); do
