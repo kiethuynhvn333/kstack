@@ -19,8 +19,8 @@ done
 # 1. Required files
 for f in AGENTS.md rules/setup.md rules/analysis.md rules/actions.md rules/memory.md \
          knowledge/INDEX.md knowledge/universal-learnings.md \
-         knowledge/meta/review-log.md scripts/next-id.sh skills/session-close/SKILL.md \
-         knowledge/measurement/verification.md knowledge/measurement/verified-recipes.md skills/verify-number/SKILL.md \
+         knowledge/meta/review-log.md scripts/next-id.sh \
+         knowledge/measurement/verification.md knowledge/measurement/verified-recipes.md \
          scripts/sql-lint.sh scripts/sql-lint/rules.tsv scripts/recipe-check.sh \
          projects/_template/README.md projects/_template/worklog.md \
          projects/_template/_segment/decisions.md projects/_template/_segment/open-items.md \
